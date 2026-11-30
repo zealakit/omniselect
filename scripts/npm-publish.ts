@@ -607,6 +607,23 @@ function assertNoStrayCoreReferences(pkg: PackageConfig, tarball: string, entrie
   }
 }
 
+function assertUiEnginePeerDependency(pkg: PackageConfig, packed: PackageJson): void {
+  if (packed.dependencies?.["@zealakit/ui-engine"]) {
+    fail(
+      `${pkg.label} tarball lists @zealakit/ui-engine in dependencies; it must be a peerDependency.`,
+    );
+  }
+  const peerSpec = packed.peerDependencies?.["@zealakit/ui-engine"];
+  if (!peerSpec) {
+    fail(`${pkg.label} tarball is missing @zealakit/ui-engine in peerDependencies.`);
+  }
+  if (/^(?:link:|file:|workspace:)/.test(peerSpec)) {
+    fail(
+      `${pkg.label} tarball has invalid @zealakit/ui-engine peerDependencies range "${peerSpec}".`,
+    );
+  }
+}
+
 function inspectTarball(pkg: PackageConfig, tarball: string, core: PackageConfig): void {
   const listing = runCaptured("tar", ["-tzf", tarball], PROJECT_ROOT);
   if (listing.status !== 0) {
@@ -669,7 +686,7 @@ function inspectTarball(pkg: PackageConfig, tarball: string, core: PackageConfig
       );
     }
   }
-  assertOverlayDependency(pkg, packed);
+  assertUiEnginePeerDependency(pkg, packed);
   for (const [name, range] of Object.entries(core.manifest.dependencies ?? {})) {
     if (packed.dependencies?.[name] !== range) {
       fail(
