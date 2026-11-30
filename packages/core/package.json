@@ -1,6 +1,6 @@
 {
   "name": "@zealakit/omniselect-core",
-  "version": "1.0.0-beta.1",
+  "version": "1.0.0-beta.2",
   "private": true,
   "description": "Headless, accessible core for building selection UIs.",
   "keywords": [
