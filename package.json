@@ -1,6 +1,6 @@
 {
   "name": "@zealakit/omniselect-workspace",
-  "version": "1.0.0-beta.2",
+  "version": "1.0.0-beta.3",
   "private": true,
   "description": "Headless, accessible selection components for building modern UIs.",
   "keywords": [

@@ -1,6 +1,6 @@
 {
   "name": "@zealakit/omniselect-svelte",
-  "version": "1.0.0-beta.2",
+  "version": "1.0.0-beta.3",
   "description": "Headless, accessible Svelte components for building selection UIs.",
   "keywords": [
     "select",
