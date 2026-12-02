@@ -6,7 +6,7 @@
 
 Headless Select and Combobox primitives for building selection UIs in Vanilla TypeScript, React, Vue, and Svelte.
 
-- **Core** — an internal shared logic package for selection, collections, keyboard navigation, and filtering, bundled inside every adapter and never published on its own.
+- **Core** — `@zealakit/omniselect`, the shared headless logic package for selection, collections, keyboard navigation, and filtering. Use it directly or pair it with an adapter.
 - **Adapters** — React, Vue, Svelte, and Vanilla packages. Each floats the listbox on `@zealakit/ui-engine` (layers and `/position`) for positioning and dismissal.
 - **SSR-safe** — importing a package never touches browser globals.
 
@@ -21,27 +21,25 @@ Omniselect only handles selection state, keyboard navigation, accessibility attr
 
 | Package | Framework/Runtime | Documentation |
 | --- | --- | --- |
-| `@zealakit/omniselect-core` | Internal logic (bundled, not on npm) | [README](https://github.com/zealakit/omniselect/blob/main/packages/core/README.md) |
+| `@zealakit/omniselect` | Headless core (framework-agnostic) | [README](https://github.com/zealakit/omniselect/blob/main/packages/core/README.md) |
 | `@zealakit/omniselect-vanilla` | Vanilla JS / TS | [README](https://github.com/zealakit/omniselect/blob/main/packages/vanilla/README.md) |
 | `@zealakit/omniselect-react` | React 18 / 19 | [README](https://github.com/zealakit/omniselect/blob/main/packages/react/README.md) |
 | `@zealakit/omniselect-vue` | Vue 3.5+ | [README](https://github.com/zealakit/omniselect/blob/main/packages/vue/README.md) |
 | `@zealakit/omniselect-svelte` | Svelte 5 | [README](https://github.com/zealakit/omniselect/blob/main/packages/svelte/README.md) |
 
-Install one adapter for your framework plus `@zealakit/ui-engine`, which every adapter declares as a **peer** so every Zealakit package on the page shares one layer stack and one live region. Each adapter bundles `@zealakit/omniselect-core`, which is not published to npm; you never install or configure core directly. Overlay is not needed.
+Install `@zealakit/omniselect`, your framework adapter, and `@zealakit/ui-engine` (which both core and every adapter declare as a **peer** so every Zealakit package on the page shares one layer stack and one live region). Or install `@zealakit/omniselect` and `@zealakit/ui-engine` directly for headless usage.
 
 ## Installation
 
 ```bash
-npm i @zealakit/omniselect-vanilla
-npm i @zealakit/ui-engine   # peer
-npm i @zealakit/omniselect-react
-npm i @zealakit/ui-engine   # peer
-npm i @zealakit/omniselect-vue
-npm i @zealakit/ui-engine   # peer
-npm i @zealakit/omniselect-svelte
-npm i @zealakit/ui-engine   # peer
+# With a framework adapter (3-piece install)
+pnpm add @zealakit/omniselect @zealakit/omniselect-vanilla @zealakit/ui-engine
+pnpm add @zealakit/omniselect @zealakit/omniselect-react @zealakit/ui-engine
+pnpm add @zealakit/omniselect @zealakit/omniselect-vue @zealakit/ui-engine
+pnpm add @zealakit/omniselect @zealakit/omniselect-svelte @zealakit/ui-engine
 
-# or yarn, pnpm, ...
+# Headless core only
+pnpm add @zealakit/omniselect @zealakit/ui-engine
 ```
 
 ## Examples

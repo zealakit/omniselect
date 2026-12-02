@@ -1,4 +1,4 @@
-import { checkStructure, getItemText, scrollItemIntoView } from "@zealakit/omniselect-core";
+import { checkStructure, getItemText, scrollItemIntoView } from "@zealakit/omniselect";
 import {
   Comment,
   computed,

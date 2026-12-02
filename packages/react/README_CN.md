@@ -16,14 +16,11 @@
 ## Install
 
 ```bash
-npm install @zealakit/omniselect-react
-npm install @zealakit/ui-engine   # peer
-
-# or yarn, pnpm, ...
+pnpm add @zealakit/omniselect @zealakit/omniselect-react @zealakit/ui-engine
 ```
 
 Peer 依赖：`react` 和 `react-dom` `^18.0.0 || ^19.0.0`。应用已提供它们。
-`@zealakit/overlay-react` 会作为依赖自动安装。内部的 `@zealakit/omniselect-core` 已打包在此包内，不会发布到 npm；无需再安装其他内容。仅支持 ESM。
+Peer 依赖：`@zealakit/omniselect` 与 `@zealakit/ui-engine`（以及对应的框架 peer 依赖，如适用）。仅支持 ESM。
 
 ## NativeSelect
 

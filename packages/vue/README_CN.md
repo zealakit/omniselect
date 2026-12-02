@@ -16,14 +16,11 @@
 ## Install
 
 ```bash
-npm install @zealakit/omniselect-vue
-npm install @zealakit/ui-engine   # peer
-
-# or yarn, pnpm, ...
+pnpm add @zealakit/omniselect @zealakit/omniselect-vue @zealakit/ui-engine
 ```
 
 Peer 依赖：`vue` `^3.5.0`。应用已提供它。
-`@zealakit/overlay-vue` 会作为依赖自动安装。内部的 `@zealakit/omniselect-core` 已打包在此包内，不会发布到 npm；无需再安装其他内容。仅支持 ESM。
+Peer 依赖：`@zealakit/omniselect` 与 `@zealakit/ui-engine`（以及对应的框架 peer 依赖，如适用）。仅支持 ESM。
 
 ## NativeSelect
 

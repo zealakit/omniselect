@@ -2,28 +2,24 @@
  * Manual npm publish for Zealakit Omniselect packages.
  *
  *   pnpm npm:publish:check
- *   pnpm npm:publish:vanilla | npm:publish:react | npm:publish:vue | npm:publish:svelte
+ *   pnpm npm:publish:core | npm:publish:vanilla | npm:publish:react | npm:publish:vue | npm:publish:svelte
  *   pnpm npm:publish:all
  *
- * Vanilla, React, Vue, and Svelte are the only packages published to npm. Core is private and
- * internal: it is built and tested here, then bundled into each adapter tarball
- * (`dist/vendor/core/`, see scripts/bundle-core.mjs), so it never needs to exist on npm. Every
- * adapter is validated, built, typechecked, tested, packed, bundled, and inspected before any
- * upload.
+ * All five packages (@zealakit/omniselect plus the four framework adapters) are
+ * public packages published to npm in topological order (core first, then adapters).
  */
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { bundleCoreIntoTarball, VENDOR_DIR } from "./bundle-core.mjs";
 
 const PROJECT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const ARTIFACT_DIR = path.join(PROJECT_ROOT, "artifacts", "npm-publish");
-const CORE_NAME = "@zealakit/omniselect-core";
+const CORE_NAME = "@zealakit/omniselect";
 
 type PackageId = "core" | "vanilla" | "react" | "vue" | "svelte";
-type AdapterId = Exclude<PackageId, "core">;
-type Command = "check" | AdapterId | "all";
+type Command = "check" | PackageId | "all";
 type DependencyField =
   | "dependencies"
   | "devDependencies"
@@ -76,7 +72,6 @@ type PackageConfig = PackageMeta & {
 };
 
 const PACKAGES: readonly PackageMeta[] = [
-  // Internal, private: built and tested, then bundled into each adapter. Never published.
   {
     id: "core",
     label: "Core",
@@ -143,6 +138,7 @@ const FORBIDDEN_TARBALL_PATTERNS: readonly RegExp[] = [
 function printHelp(): void {
   console.log(`Usage:
   pnpm npm:publish:check
+  pnpm npm:publish:core
   pnpm npm:publish:vanilla
   pnpm npm:publish:react
   pnpm npm:publish:vue
@@ -150,17 +146,16 @@ function printHelp(): void {
   pnpm npm:publish:all
 
 Or:
-  node --strip-types scripts/npm-publish.ts <check|vanilla|react|vue|svelte|all>
+  node --strip-types scripts/npm-publish.ts <check|core|vanilla|react|vue|svelte|all>
 
-check    Validate, build, test, pack, and inspect the four adapters (no publish, no login needed)
+check    Validate, build, test, pack, and inspect all five packages (no publish, no login needed)
+core     Validate, build, test, and publish @zealakit/omniselect
 vanilla  Validate, build, test, and publish @zealakit/omniselect-vanilla
 react    Validate, build, test, and publish @zealakit/omniselect-react
 vue      Validate, build, test, and publish @zealakit/omniselect-vue
 svelte   Validate, build, test, and publish @zealakit/omniselect-svelte
-all      Preflight all four adapters, then publish them
+all      Preflight all five packages, then publish them topologically (core -> adapters)
 
-Core (@zealakit/omniselect-core) is private and never published. Each adapter tarball bundles
-the locally built Core under dist/vendor/core and depends on Core's runtime dependencies instead.
 Publishing needs "npm login" (or an npm token in .npmrc) and explicit intent.
 `);
 }
@@ -173,6 +168,7 @@ function parseCommand(argv: string[]): Command {
   const command = argv[0];
   if (
     command === "check" ||
+    command === "core" ||
     command === "vanilla" ||
     command === "react" ||
     command === "vue" ||
@@ -185,7 +181,7 @@ function parseCommand(argv: string[]): Command {
   fail(
     command
       ? `Unknown command "${command}".`
-      : "Missing command. Pass check, vanilla, react, vue, svelte, or all.",
+      : "Missing command. Pass check, core, vanilla, react, vue, svelte, or all.",
   );
 }
 
@@ -231,49 +227,39 @@ function validateWorkspaceDependencies(pkg: PackageConfig): void {
       }
       if (
         id === "core" ||
-        field !== "dependencies" ||
+        (field !== "peerDependencies" && field !== "devDependencies") ||
         name !== CORE_NAME ||
         range !== "workspace:^"
       ) {
         fail(
-          `${label} ${field}.${name} uses "${range}". Only ${CORE_NAME}: "workspace:^" is allowed in an adapter's dependencies; pnpm rewrites it at pack time.`,
+          `${label} ${field}.${name} uses "${range}". Only ${CORE_NAME}: "workspace:^" is allowed in an adapter's peerDependencies and devDependencies; pnpm rewrites it at pack time.`,
         );
       }
     }
   }
 
-  if (id !== "core" && manifest.dependencies?.[CORE_NAME] !== "workspace:^") {
+  if (Object.keys(manifest.dependencies ?? {}).length > 0) {
     fail(
-      `${label} must depend on "${CORE_NAME}": "workspace:^" so the published range matches the release version (found "${manifest.dependencies?.[CORE_NAME] ?? "(missing)"}").`,
+      `${label} must have zero runtime dependencies (found ${Object.keys(manifest.dependencies ?? {}).join(", ")}).`,
     );
   }
-}
 
-function validateCore(pkg: PackageConfig): void {
-  const { manifest, expectedName, packageJsonPath } = pkg;
-  if (manifest.name !== expectedName) {
-    fail(
-      `Core package name mismatch in ${packageJsonPath}: expected "${expectedName}", found "${manifest.name ?? "(missing)"}".`,
-    );
+  if (id !== "core") {
+    if (manifest.peerDependencies?.[CORE_NAME] !== "workspace:^") {
+      fail(
+        `${label} must declare "${CORE_NAME}": "workspace:^" in peerDependencies (found "${manifest.peerDependencies?.[CORE_NAME] ?? "(missing)"}").`,
+      );
+    }
+    if (manifest.devDependencies?.[CORE_NAME] !== "workspace:^") {
+      fail(
+        `${label} must declare "${CORE_NAME}": "workspace:^" in devDependencies (found "${manifest.devDependencies?.[CORE_NAME] ?? "(missing)"}").`,
+      );
+    }
   }
-  if (manifest.private !== true) {
-    fail(
-      `Core must stay "private": true in ${packageJsonPath}; it is bundled into the adapters, never published.`,
-    );
-  }
-  if (!manifest.version || !VERSION_RE.test(manifest.version)) {
-    fail(`Core package has an invalid version: "${manifest.version ?? "(missing)"}".`);
-  }
-  validateWorkspaceDependencies(pkg);
 }
 
 function validatePackage(pkg: PackageConfig): void {
   const { manifest, expectedName, label, packageDir, packageJsonPath } = pkg;
-
-  if (pkg.id === "core") {
-    validateCore(pkg);
-    return;
-  }
 
   if (manifest.private === true) {
     fail(`${label} package is marked private and cannot be published.`);
@@ -458,13 +444,13 @@ function checkVersionAvailability(
 
   const target = targets[0];
   for (const pkg of allPackages) {
-    if (pkg.id === "core" || pkg.id === target.id) {
+    if (pkg.id === target.id) {
       continue;
     }
     const name = pkg.manifest.name as string;
     if (!versionExists(name, version)) {
       console.log(
-        `  warning: ${name}@${version} is not on npm. This publish leaves the set out of sync; use \`pnpm npm:publish:all\` to publish the remaining adapters.`,
+        `  warning: ${name}@${version} is not on npm. This publish leaves the set out of sync; use \`pnpm npm:publish:all\` to publish all packages.`,
       );
     }
   }
@@ -521,15 +507,19 @@ function packPackage(pkg: PackageConfig): string {
   if (!fs.existsSync(tarball)) {
     fail(`${pkg.label} pack did not produce ${tarball}.`);
   }
+
+  const stage = fs.mkdtempSync(path.join(os.tmpdir(), "omniselect-publish-pack-"));
   try {
-    bundleCoreIntoTarball(tarball);
-  } catch (error) {
-    fail(
-      `${pkg.label} Core bundling failed: ${
-        error instanceof Error ? error.message : String(error)
-      }`,
-    );
+    runInherited("tar", ["-xzf", tarball, "-C", stage], PROJECT_ROOT);
+    const manifestPath = path.join(stage, "package", "package.json");
+    const manifest = readJson(manifestPath);
+    delete manifest.devDependencies;
+    fs.writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`);
+    runInherited("tar", ["-czf", tarball, "-C", stage, "package"], PROJECT_ROOT);
+  } finally {
+    fs.rmSync(stage, { recursive: true, force: true });
   }
+
   return tarball;
 }
 
@@ -556,10 +546,8 @@ function readPackedManifest(pkg: PackageConfig, tarball: string): PackageJson {
 function assertNoWorkspaceProtocol(pkg: PackageConfig, packed: PackageJson): void {
   for (const field of DEPENDENCY_FIELDS) {
     for (const [name, range] of Object.entries(packed[field] ?? {})) {
-      if (range.startsWith("workspace:")) {
-        fail(
-          `${pkg.label} tarball still contains ${field}.${name} = "${range}". pnpm did not rewrite the workspace range.`,
-        );
+      if (/^(?:workspace:|link:|file:)/.test(range)) {
+        fail(`${pkg.label} tarball still contains ${field}.${name} = "${range}".`);
       }
     }
   }
@@ -591,19 +579,16 @@ function assertPackedEntryPoints(pkg: PackageConfig, packed: PackageJson): void 
   }
 }
 
-/** Omniselect Core may only appear under the vendored folder. */
-function assertNoStrayCoreReferences(pkg: PackageConfig, tarball: string, entries: string[]): void {
-  for (const entry of entries) {
-    if (!/\.(js|d\.ts|svelte|json)$/.test(entry)) {
-      continue;
-    }
-    if (entry.startsWith(`package/${VENDOR_DIR}/`)) {
-      continue;
-    }
-    const content = runCaptured("tar", ["-xOzf", tarball, entry], PROJECT_ROOT).stdout;
-    if (entry !== "package/package.json" && content.includes(CORE_NAME)) {
-      fail(`${pkg.label} tarball references ${CORE_NAME} outside ${VENDOR_DIR}: ${entry}`);
-    }
+function assertCorePeerDependency(pkg: PackageConfig, packed: PackageJson): void {
+  if (pkg.id === "core") {
+    return;
+  }
+  const peerSpec = packed.peerDependencies?.[CORE_NAME];
+  if (!peerSpec) {
+    fail(`${pkg.label} tarball is missing ${CORE_NAME} in peerDependencies.`);
+  }
+  if (/^(?:link:|file:|workspace:)/.test(peerSpec)) {
+    fail(`${pkg.label} tarball has invalid ${CORE_NAME} peerDependencies range "${peerSpec}".`);
   }
 }
 
@@ -624,7 +609,7 @@ function assertUiEnginePeerDependency(pkg: PackageConfig, packed: PackageJson): 
   }
 }
 
-function inspectTarball(pkg: PackageConfig, tarball: string, core: PackageConfig): void {
+function inspectTarball(pkg: PackageConfig, tarball: string): void {
   const listing = runCaptured("tar", ["-tzf", tarball], PROJECT_ROOT);
   if (listing.status !== 0) {
     fail(
@@ -679,28 +664,19 @@ function inspectTarball(pkg: PackageConfig, tarball: string, core: PackageConfig
   assertNoWorkspaceProtocol(pkg, packed);
   assertPackedEntryPoints(pkg, packed);
 
-  for (const field of DEPENDENCY_FIELDS) {
-    if (packed[field]?.[CORE_NAME]) {
-      fail(
-        `${pkg.label} tarball still lists ${CORE_NAME} in ${field}; Core must be bundled, not installed.`,
-      );
-    }
+  if (Object.keys(packed.dependencies ?? {}).length > 0) {
+    fail(
+      `${pkg.label} tarball must have zero runtime dependencies (found ${Object.keys(packed.dependencies ?? {}).join(", ")}).`,
+    );
   }
+  assertCorePeerDependency(pkg, packed);
   assertUiEnginePeerDependency(pkg, packed);
-  for (const [name, range] of Object.entries(core.manifest.dependencies ?? {})) {
-    if (packed.dependencies?.[name] !== range) {
-      fail(
-        `${pkg.label} tarball must depend on Core's runtime dependency ${name}@${range} (found "${packed.dependencies?.[name] ?? "(missing)"}").`,
-      );
-    }
-  }
-  for (const required of [`package/${VENDOR_DIR}/index.js`, `package/${VENDOR_DIR}/index.d.ts`]) {
-    if (!entries.includes(required)) {
-      fail(`${pkg.label} tarball is missing bundled Core entry "${required}".`);
-    }
-  }
 
-  assertNoStrayCoreReferences(pkg, tarball, entries);
+  for (const entry of entries) {
+    if (entry.includes("dist/vendor/core")) {
+      fail(`${pkg.label} tarball contains forbidden vendored core entry: ${entry}`);
+    }
+  }
 
   const sizeKb = Math.ceil(fs.statSync(tarball).size / 1024);
   console.log(`  ${path.relative(PROJECT_ROOT, tarball)} (${entries.length} files, ${sizeKb} KB)`);
@@ -729,20 +705,22 @@ function preflight(
   buildPackages(buildSet, buildAll);
 
   logStep(3, 4, "Running typecheck and tests");
-  for (const pkg of [getPackageConfig("core"), ...targets]) {
+  const checkSet = targets.some((pkg) => pkg.id === "core")
+    ? targets
+    : [getPackageConfig("core"), ...targets];
+  for (const pkg of checkSet) {
     console.log(`\n--- ${pkg.label} ---`);
     runPackageChecks(pkg);
     assertBuiltEntryPoints(pkg);
   }
 
   resetArtifacts();
-  const core = getPackageConfig("core");
   const tarballs = new Map<PackageId, string>();
 
-  logStep(4, 4, "Packing adapter tarballs, bundling Core, and inspecting them");
+  logStep(4, 4, "Packing tarballs and inspecting them");
   for (const pkg of targets) {
     const tarball = packPackage(pkg);
-    inspectTarball(pkg, tarball, core);
+    inspectTarball(pkg, tarball);
     tarballs.set(pkg.id, tarball);
   }
 
@@ -801,20 +779,18 @@ function main(): void {
   validateRelease(allPackages);
 
   console.log(`repository: ${PROJECT_ROOT}`);
-  console.log("public packages: vanilla, react, vue, svelte");
-  console.log(`internal: ${CORE_NAME} (private, bundled into each adapter, never published)`);
-  const adapters = allPackages.filter((pkg) => pkg.id !== "core");
+  console.log(`public packages: core (${CORE_NAME}), vanilla, react, vue, svelte`);
 
   let targets: PackageConfig[];
   let buildSet: PackageConfig[];
   let mode: "check" | "all" | "single";
 
   if (command === "check") {
-    targets = adapters;
+    targets = allPackages;
     buildSet = allPackages;
     mode = "check";
   } else if (command === "all") {
-    targets = adapters;
+    targets = allPackages;
     buildSet = allPackages;
     mode = "all";
   } else {

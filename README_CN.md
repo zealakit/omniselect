@@ -6,7 +6,7 @@
 
 用于在 Vanilla TypeScript、React、Vue 和 Svelte 中构建选择类界面的 headless Select 与 Combobox 原语。
 
-- **Core** — 内部共享的逻辑包，负责选择、集合、键盘导航和过滤，已打包进每个适配器，不会单独发布。
+- **Core** — `@zealakit/omniselect`，负责选择、集合、键盘导航和过滤的共享 headless 逻辑包。可直接单独使用，或搭配适配器使用。
 - **Adapters** — React、Vue、Svelte 和 Vanilla 包。每个适配器都基于对应的 Zealakit Overlay 适配器来处理定位、层级和关闭。
 - **SSR 安全** — 导入包时绝不会访问浏览器全局对象。
 
@@ -21,27 +21,25 @@ Omniselect 只处理选择状态、键盘导航、无障碍属性以及与 Overl
 
 | Package | Framework/Runtime | Documentation |
 | --- | --- | --- |
-| `@zealakit/omniselect-core` | 内部逻辑（已打包，不在 npm 上） | [README](https://github.com/zealakit/omniselect/blob/main/packages/core/README.md) |
+| `@zealakit/omniselect` | Headless 核心（框架无关） | [README](https://github.com/zealakit/omniselect/blob/main/packages/core/README.md) |
 | `@zealakit/omniselect-vanilla` | Vanilla JS / TS | [README](https://github.com/zealakit/omniselect/blob/main/packages/vanilla/README.md) |
 | `@zealakit/omniselect-react` | React 18 / 19 | [README](https://github.com/zealakit/omniselect/blob/main/packages/react/README.md) |
 | `@zealakit/omniselect-vue` | Vue 3.5+ | [README](https://github.com/zealakit/omniselect/blob/main/packages/vue/README.md) |
 | `@zealakit/omniselect-svelte` | Svelte 5 | [README](https://github.com/zealakit/omniselect/blob/main/packages/svelte/README.md) |
 
-请为你的框架安装一个适配器，并安装 `@zealakit/ui-engine`——每个适配器都把它声明为 **peer**，使页面上所有 Zealakit 包共享同一个 layer stack 和同一个 live region。每个适配器会打包 `@zealakit/omniselect-core`（它不会发布到 npm）；你无需直接安装或配置 core。不再需要 overlay。
+请安装 `@zealakit/omniselect`、你所用框架的适配器以及 `@zealakit/ui-engine`（core 与每个适配器都将其声明为 **peer**，使页面上所有 Zealakit 包共享同一个 layer stack 和同一个 live region）。也可仅安装 `@zealakit/omniselect` 与 `@zealakit/ui-engine` 以用于 headless 场景。
 
 ## Installation
 
 ```bash
-npm i @zealakit/omniselect-vanilla
-npm i @zealakit/ui-engine   # peer
-npm i @zealakit/omniselect-react
-npm i @zealakit/ui-engine   # peer
-npm i @zealakit/omniselect-vue
-npm i @zealakit/ui-engine   # peer
-npm i @zealakit/omniselect-svelte
-npm i @zealakit/ui-engine   # peer
+# With a framework adapter (3-piece install)
+pnpm add @zealakit/omniselect @zealakit/omniselect-vanilla @zealakit/ui-engine
+pnpm add @zealakit/omniselect @zealakit/omniselect-react @zealakit/ui-engine
+pnpm add @zealakit/omniselect @zealakit/omniselect-vue @zealakit/ui-engine
+pnpm add @zealakit/omniselect @zealakit/omniselect-svelte @zealakit/ui-engine
 
-# or yarn, pnpm, ...
+# Headless core only
+pnpm add @zealakit/omniselect @zealakit/ui-engine
 ```
 
 ## Examples

@@ -1,4 +1,4 @@
-import type { NativeSelectController } from "@zealakit/omniselect-core";
+import type { NativeSelectController } from "@zealakit/omniselect";
 import { createContext, useContext } from "react";
 
 export type NativeContextValue = {

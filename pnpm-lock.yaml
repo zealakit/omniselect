@@ -190,9 +190,15 @@ importers:
       '@hookform/resolvers':
         specifier: ^7.0.7
         version: 7.0.7(react-hook-form@7.92.0(@types/react@19.3.0)(react@19.3.1))(zod@4.6.7)
+      '@zealakit/omniselect':
+        specifier: workspace:^
+        version: link:../../packages/core
       '@zealakit/omniselect-react':
         specifier: workspace:*
         version: link:../../packages/react
+      '@zealakit/ui-engine':
+        specifier: ^1.0.0-beta.1
+        version: 1.0.0-beta.1
       next:
         specifier: ^16.4.6
         version: 16.4.6(@babel/core@7.29.13)(@types/node@24.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -227,9 +233,15 @@ importers:
       '@hookform/resolvers':
         specifier: ^7.0.7
         version: 7.0.7(react-hook-form@7.92.0(@types/react@19.3.0)(react@19.3.1))(zod@4.6.7)
+      '@zealakit/omniselect':
+        specifier: workspace:^
+        version: link:../../packages/core
       '@zealakit/omniselect-react':
         specifier: workspace:*
         version: link:../../packages/react
+      '@zealakit/ui-engine':
+        specifier: ^1.0.0-beta.1
+        version: 1.0.0-beta.1
       react:
         specifier: ^19.2.0
         version: 19.3.1
@@ -264,9 +276,15 @@ importers:
       '@tanstack/svelte-form':
         specifier: ^1.33.5
         version: 1.33.5(svelte@5.58.0)
+      '@zealakit/omniselect':
+        specifier: workspace:^
+        version: link:../../packages/core
       '@zealakit/omniselect-svelte':
         specifier: workspace:*
         version: link:../../packages/svelte
+      '@zealakit/ui-engine':
+        specifier: ^1.0.0-beta.1
+        version: 1.0.0-beta.1
       svelte:
         specifier: ^5.41.0
         version: 5.58.0
@@ -289,9 +307,15 @@ importers:
 
   examples/vanilla:
     dependencies:
+      '@zealakit/omniselect':
+        specifier: workspace:^
+        version: link:../../packages/core
       '@zealakit/omniselect-vanilla':
         specifier: workspace:*
         version: link:../../packages/vanilla
+      '@zealakit/ui-engine':
+        specifier: ^1.0.0-beta.1
+        version: 1.0.0-beta.1
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -308,9 +332,15 @@ importers:
       '@vee-validate/zod':
         specifier: ^4.15.1
         version: 4.15.1(vue@3.5.45(typescript@5.9.3))(zod@3.25.76)
+      '@zealakit/omniselect':
+        specifier: workspace:^
+        version: link:../../packages/core
       '@zealakit/omniselect-vue':
         specifier: workspace:*
         version: link:../../packages/vue
+      '@zealakit/ui-engine':
+        specifier: ^1.0.0-beta.1
+        version: 1.0.0-beta.1
       vee-validate:
         specifier: ^4.15.1
         version: 4.15.1(vue@3.5.45(typescript@5.9.3))
@@ -344,10 +374,6 @@ importers:
         version: 21.0.4
 
   packages/react:
-    dependencies:
-      '@zealakit/omniselect-core':
-        specifier: workspace:^
-        version: link:../core
     devDependencies:
       '@testing-library/react':
         specifier: ^16.3.3
@@ -358,6 +384,9 @@ importers:
       '@types/react-dom':
         specifier: ^19.3.0
         version: 19.3.0(@types/react@19.3.0)
+      '@zealakit/omniselect':
+        specifier: workspace:^
+        version: link:../core
       '@zealakit/ui-engine':
         specifier: ^1.0.0-beta.1
         version: 1.0.0-beta.1
@@ -372,14 +401,13 @@ importers:
         version: 19.3.1(react@19.3.1)
 
   packages/svelte:
-    dependencies:
-      '@zealakit/omniselect-core':
-        specifier: workspace:^
-        version: link:../core
     devDependencies:
       '@sveltejs/package':
         specifier: ^3.0.2
         version: 3.0.3(svelte@5.58.0)(typescript@6.0.3)
+      '@zealakit/omniselect':
+        specifier: workspace:^
+        version: link:../core
       '@zealakit/ui-engine':
         specifier: ^1.0.0-beta.1
         version: 1.0.0-beta.1
@@ -394,11 +422,10 @@ importers:
         version: 4.7.8(picomatch@4.0.7)(svelte@5.58.0)(typescript@6.0.3)
 
   packages/vanilla:
-    dependencies:
-      '@zealakit/omniselect-core':
+    devDependencies:
+      '@zealakit/omniselect':
         specifier: workspace:^
         version: link:../core
-    devDependencies:
       '@zealakit/ui-engine':
         specifier: ^1.0.0-beta.1
         version: 1.0.0-beta.1
@@ -407,14 +434,13 @@ importers:
         version: 21.0.4
 
   packages/vue:
-    dependencies:
-      '@zealakit/omniselect-core':
-        specifier: workspace:^
-        version: link:../core
     devDependencies:
       '@vue/test-utils':
         specifier: ^2.6.0
         version: 2.6.0(@vue/compiler-dom@3.5.45)(@vue/server-renderer@3.5.45)(vue@3.5.45(typescript@6.0.3))
+      '@zealakit/omniselect':
+        specifier: workspace:^
+        version: link:../core
       '@zealakit/ui-engine':
         specifier: ^1.0.0-beta.1
         version: 1.0.0-beta.1

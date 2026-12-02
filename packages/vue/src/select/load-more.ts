@@ -1,4 +1,4 @@
-import { createLoadMoreGuard, findScrollParent } from "@zealakit/omniselect-core";
+import { createLoadMoreGuard, findScrollParent } from "@zealakit/omniselect";
 import { computed, defineComponent, h, onBeforeUnmount, onMounted, shallowRef, watch } from "vue";
 import { useSelectContext } from "./context.js";
 

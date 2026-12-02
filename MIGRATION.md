@@ -13,7 +13,7 @@ npm i @zealakit/ui-engine @zealakit/omniselect-react
 - `@zealakit/ui-engine` is a **peer** (`^1.0.0-beta.1`): install it once per app so every Zealakit
   package shares one layer stack and one live region.
 - **Remove `@zealakit/overlay-*`** if omniselect was the only package that needed it. No
-  omniselect adapter depends on overlay any more, and there is no `@zealakit/overlay-core` in the
+  omniselect adapter depends on overlay any more, and there is no `@zealakit/overlay` in the
   graph.
 
 ## 2. Re-exports that moved
@@ -48,7 +48,7 @@ npm i @zealakit/ui-engine @zealakit/omniselect-react
 
 ## 5. Verify your app
 
-1. `npm ls @zealakit/overlay-core` prints nothing.
+1. `npm ls @zealakit/overlay` prints nothing.
 2. `npm ls @zealakit/ui-engine` prints exactly one copy.
 3. Keyboard: open the Select, press Escape once — only the Select closes.
 4. Screen reader: multi-select add/remove is still announced once per change.

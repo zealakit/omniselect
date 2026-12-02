@@ -1,4 +1,4 @@
-import { withoutUndefined } from "@zealakit/omniselect-core";
+import { withoutUndefined } from "@zealakit/omniselect";
 import { createLayer, type LayerHandle } from "@zealakit/ui-engine";
 import {
   autoUpdate,

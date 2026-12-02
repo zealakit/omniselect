@@ -1,4 +1,4 @@
-import type { NativeSelectController } from "@zealakit/omniselect-core";
+import type { NativeSelectController } from "@zealakit/omniselect";
 import { type InjectionKey, inject, type Ref } from "vue";
 
 export type NativeContext = {

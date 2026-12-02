@@ -12,7 +12,7 @@
     type SelectState,
     type SelectMachineOptions,
     withoutUndefined,
-  } from "@zealakit/omniselect-core";
+  } from "@zealakit/omniselect";
   import { announce as announceToEngine } from "@zealakit/ui-engine";
   import type { Placement } from "@zealakit/ui-engine/position";
   import { onDestroy, setContext, untrack, type Snippet } from "svelte";

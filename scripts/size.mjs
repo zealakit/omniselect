@@ -26,6 +26,8 @@ const external = [
   "vue",
   "svelte",
   "svelte/*",
+  "@zealakit/omniselect",
+  "@zealakit/omniselect/*",
   "@zealakit/ui-engine",
   "@zealakit/ui-engine/*",
 ];

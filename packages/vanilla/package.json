@@ -54,11 +54,10 @@
       "default": "./dist/select/index.js"
     }
   },
-  "dependencies": {
-    "@zealakit/omniselect-core": "workspace:^"
-  },
+  "dependencies": {},
   "devDependencies": {
     "happy-dom": "^21.0.4",
+    "@zealakit/omniselect": "workspace:^",
     "@zealakit/ui-engine": "^1.0.0-beta.1"
   },
   "scripts": {
@@ -77,6 +76,7 @@
     "access": "public"
   },
   "peerDependencies": {
+    "@zealakit/omniselect": "workspace:^",
     "@zealakit/ui-engine": "^1.0.0-beta.1"
   }
 }

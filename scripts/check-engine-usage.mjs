@@ -101,7 +101,8 @@ for (const name of PACKAGES) {
   const importsEngine =
     srcText.includes(ENGINE) ||
     /@zealakit\/ui-engine/.test(distText) ||
-    manifest.dependencies?.["@zealakit/omniselect-core"] !== undefined;
+    manifest.peerDependencies?.["@zealakit/omniselect"] !== undefined ||
+    manifest.dependencies?.["@zealakit/omniselect"] !== undefined;
 
   // Manifest rules (NS1, spec §2.2).
   if (published && importsEngine) {
@@ -129,7 +130,7 @@ for (const name of PACKAGES) {
   for (const [dependency, range] of Object.entries(manifest.dependencies ?? {})) {
     if (dependency === ENGINE) {
       fail("NS1", `${name}: lists ${ENGINE} in dependencies; it must be a peer`);
-    } else if (dependency.startsWith("@zealakit/") && dependency !== "@zealakit/omniselect-core") {
+    } else if (dependency.startsWith("@zealakit/") && dependency !== "@zealakit/omniselect") {
       fail(
         "NS1",
         `${name}: lists ${dependency} in dependencies; cross-component deps are peers only`,

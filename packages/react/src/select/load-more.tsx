@@ -1,8 +1,4 @@
-import {
-  createLoadMoreGuard,
-  findScrollParent,
-  type LoadMoreGuard,
-} from "@zealakit/omniselect-core";
+import { createLoadMoreGuard, findScrollParent, type LoadMoreGuard } from "@zealakit/omniselect";
 import { forwardRef, type HTMLAttributes, useEffect, useRef } from "react";
 import { useMergedRef } from "../internal/merge-refs.js";
 import { useIsomorphicLayoutEffect } from "../internal/use-isomorphic-layout-effect.js";

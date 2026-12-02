@@ -1,7 +1,7 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
   import type { HTMLButtonAttributes } from "svelte/elements";
-  import { checkStructure } from "@zealakit/omniselect-core";
+  import { checkStructure } from "@zealakit/omniselect";
   import { getSelectContext } from "./context.js";
 
   type Props = HTMLButtonAttributes & {

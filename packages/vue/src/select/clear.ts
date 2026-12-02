@@ -1,4 +1,4 @@
-import { checkStructure } from "@zealakit/omniselect-core";
+import { checkStructure } from "@zealakit/omniselect";
 import { defineComponent, h, onBeforeUnmount, onMounted, ref } from "vue";
 import { useSelectContext } from "./context.js";
 import { attrsOf } from "./simple.js";

@@ -11,15 +11,14 @@ Use `@zealakit/omniselect-vue` for headless Select and Combobox primitives. The 
 keyboard navigation, and ARIA wiring on top of `@zealakit/ui-engine`. You own all CSS and
 visual markup.
 
-`@zealakit/omniselect-core` is an internal package bundled inside the adapter and not published
-to npm. Never install it or import from it in application code.
+`@zealakit/omniselect` (headless core) and `@zealakit/ui-engine` are required peer dependencies installed alongside `@zealakit/omniselect-vue`.
 
 ## Install
 
 ```bash
-npm install @zealakit/omniselect-vue
-# or: pnpm add @zealakit/omniselect-vue
-# or: yarn add @zealakit/omniselect-vue
+npm install @zealakit/omniselect @zealakit/omniselect-vue @zealakit/ui-engine
+# or: pnpm add @zealakit/omniselect @zealakit/omniselect-vue @zealakit/ui-engine
+# or: yarn add @zealakit/omniselect @zealakit/omniselect-vue @zealakit/ui-engine
 ```
 
 Peer dependencies: `vue` `^3.5.0`. The app already provides them.

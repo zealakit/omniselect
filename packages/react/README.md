@@ -16,14 +16,11 @@ Style the parts with your own CSS and `data-*` state attributes. Omniselect ship
 ## Install
 
 ```bash
-npm install @zealakit/omniselect-react
-npm install @zealakit/ui-engine   # peer
-
-# or yarn, pnpm, ...
+pnpm add @zealakit/omniselect @zealakit/omniselect-react @zealakit/ui-engine
 ```
 
 Peer dependencies: `react` and `react-dom` `^18.0.0 || ^19.0.0`. The app already provides them.
-`@zealakit/overlay-react` is installed automatically as a dependency. The internal `@zealakit/omniselect-core` is bundled inside this package and is not published to npm; there is nothing else to install. ESM only.
+Peer dependencies: `@zealakit/omniselect` and `@zealakit/ui-engine` (plus the framework peer if applicable). ESM only.
 
 ## NativeSelect
 

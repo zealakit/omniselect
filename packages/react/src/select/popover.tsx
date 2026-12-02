@@ -1,4 +1,4 @@
-import { availableHeight } from "@zealakit/omniselect-core/dom";
+import { availableHeight } from "@zealakit/omniselect/attach";
 import { waitForExit } from "@zealakit/ui-engine/presence";
 import { createLayer, type LayerHandle } from "@zealakit/ui-engine";
 import {

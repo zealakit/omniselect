@@ -14,7 +14,7 @@ Read `.agents/AGENTS.md` first. Keep this file compact.
 ## Map
 
 ```text
-vanilla ─┐                      ┌─> @zealakit/omniselect-core (private, no deps)
+vanilla ─┐                      ┌─> @zealakit/omniselect (private, no deps)
 react ───┤  adapters import ────┤
 vue ─────┤                      └─> @zealakit/ui-engine (peer: layers + /position)
 svelte ──┘
@@ -149,7 +149,7 @@ when the finding no longer applies.
 - Preflight: `pnpm install --frozen-lockfile`, `pnpm clean`, `pnpm check`, `pnpm readme:check`,
   build every example, then `pnpm pack:packages` (tarballs in `artifacts/`, no publish).
 - Inspect each adapter tarball: only `package.json`, `README*.md`, `LICENSE`, and `dist/**`; no
-  `workspace:`; no `@zealakit/omniselect-core` outside `dist/vendor/core/`; no other component package in any dependency field; `main`/`module`/
+  `workspace:`; no `@zealakit/omniselect` outside `dist/vendor/core/`; no other component package in any dependency field; `main`/`module`/
   `types`/`exports` point into `dist`; no sources, tests, source maps, or credentials.
 - Validate tarballs in temporary projects outside the repository, never with `workspace:*`
   aliases.

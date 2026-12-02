@@ -2,19 +2,19 @@
   "note": "gzip bytes of each published entry (X31). Regenerate with --write.",
   "packages": {
     "@zealakit/omniselect-react": {
-      "gzip": 9761
+      "gzip": 9903
     },
     "@zealakit/omniselect-svelte": {
-      "gzip": 1633
+      "gzip": 1631
     },
     "@zealakit/omniselect-vanilla": {
-      "gzip": 7172
+      "gzip": 7265
     },
     "@zealakit/omniselect-vue": {
-      "gzip": 9506
+      "gzip": 9565
     },
-    "@zealakit/omniselect-core": {
-      "gzip": 13688
+    "@zealakit/omniselect": {
+      "gzip": 13913
     }
   }
 }

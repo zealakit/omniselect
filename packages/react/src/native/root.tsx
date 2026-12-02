@@ -3,7 +3,7 @@ import {
   type NativeSelectController,
   type NativeSelectOptions,
   withoutUndefined,
-} from "@zealakit/omniselect-core";
+} from "@zealakit/omniselect";
 import { type ReactNode, useId, useRef } from "react";
 import { useIsomorphicLayoutEffect } from "../internal/use-isomorphic-layout-effect.js";
 import { asNativeContext, NativeContext } from "./context.js";

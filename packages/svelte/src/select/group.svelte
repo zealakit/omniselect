@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { nextId } from "@zealakit/omniselect-core";
+  import { nextId } from "@zealakit/omniselect";
   import { setContext, type Snippet } from "svelte";
   import type { HTMLAttributes } from "svelte/elements";
   import { getSelectContext, GROUP_KEY } from "./context.js";

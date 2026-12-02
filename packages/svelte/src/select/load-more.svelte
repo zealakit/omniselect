@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { createLoadMoreGuard, findScrollParent } from "@zealakit/omniselect-core";
+  import { createLoadMoreGuard, findScrollParent } from "@zealakit/omniselect";
   import { onDestroy, untrack, type Snippet } from "svelte";
   import type { HTMLAttributes } from "svelte/elements";
   import { getSelectContext } from "./context.js";

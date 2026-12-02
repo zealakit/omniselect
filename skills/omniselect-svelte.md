@@ -11,15 +11,14 @@ Use `@zealakit/omniselect-svelte` for headless Select and Combobox primitives. T
 keyboard navigation, and ARIA wiring on top of `@zealakit/ui-engine`. You own all CSS and
 visual markup.
 
-`@zealakit/omniselect-core` is an internal package bundled inside the adapter and not published
-to npm. Never install it or import from it in application code.
+`@zealakit/omniselect` (headless core) and `@zealakit/ui-engine` are required peer dependencies installed alongside `@zealakit/omniselect-svelte`.
 
 ## Install
 
 ```bash
-npm install @zealakit/omniselect-svelte
-# or: pnpm add @zealakit/omniselect-svelte
-# or: yarn add @zealakit/omniselect-svelte
+npm install @zealakit/omniselect @zealakit/omniselect-svelte @zealakit/ui-engine
+# or: pnpm add @zealakit/omniselect @zealakit/omniselect-svelte @zealakit/ui-engine
+# or: yarn add @zealakit/omniselect @zealakit/omniselect-svelte @zealakit/ui-engine
 ```
 
 Peer dependencies: `svelte` `^5.0.0`. The app already provides them.

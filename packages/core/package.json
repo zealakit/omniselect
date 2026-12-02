@@ -1,7 +1,10 @@
 {
-  "name": "@zealakit/omniselect-core",
+  "name": "@zealakit/omniselect",
   "version": "1.0.0-beta.2",
-  "private": true,
+  "private": false,
+  "publishConfig": {
+    "access": "public"
+  },
   "description": "Headless, accessible core for building selection UIs.",
   "keywords": [
     "select",
@@ -39,11 +42,15 @@
       "default": "./dist/index.js"
     },
     "./package.json": "./package.json",
-    "./dom": {
-      "types": "./dist/dom/index.d.ts",
-      "import": "./dist/dom/index.js",
-      "default": "./dist/dom/index.js"
+    "./attach": {
+      "types": "./dist/attach/index.d.ts",
+      "import": "./dist/attach/index.js",
+      "default": "./dist/attach/index.js"
     }
+  },
+  "dependencies": {},
+  "peerDependencies": {
+    "@zealakit/ui-engine": "^1.0.0-beta.1"
   },
   "devDependencies": {
     "happy-dom": "^21.0.4",

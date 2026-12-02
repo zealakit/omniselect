@@ -51,7 +51,7 @@ test("[X36] own packages, the engine, docs and lockfiles pass", () => {
       JSON.stringify({
         name: "@zealakit/omniselect",
         dependencies: {
-          "@zealakit/omniselect-core": "workspace:*",
+          "@zealakit/omniselect": "workspace:*",
           "@zealakit/ui-engine": "^1.0.0-beta.1",
         },
       }),

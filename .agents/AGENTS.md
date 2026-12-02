@@ -2,7 +2,7 @@
 
 Zealakit Omniselect is a **pnpm monorepo** of headless Select and Combobox primitives for
 Vanilla TypeScript, React, Vue, and Svelte. There is one shared, framework-free logic package
-(`@zealakit/omniselect-core`); adapters are thin and idiomatic to their framework. Floating
+(`@zealakit/omniselect`); adapters are thin and idiomatic to their framework. Floating
 behavior comes from **`@zealakit/ui-engine`** layers and `/position` (X4), not from copied code.
 
 This file is the root agent guidance. `.agents/` is the single source of truth for
@@ -22,7 +22,7 @@ Load the omniselect skill before code, test, docs, or release work. Keep hard ru
 
 | Area | Path | Package |
 | --- | --- | --- |
-| Internal framework-agnostic logic | `packages/core/` | `@zealakit/omniselect-core` (private) |
+| Internal framework-agnostic logic | `packages/core/` | `@zealakit/omniselect` (private) |
 | Imperative DOM adapter | `packages/vanilla/` | `@zealakit/omniselect-vanilla` |
 | React adapter | `packages/react/` | `@zealakit/omniselect-react` |
 | Vue adapter | `packages/vue/` | `@zealakit/omniselect-vue` |
@@ -67,7 +67,7 @@ pnpm monitor      # dependency dashboard at http://127.0.0.1:4177
 
 ## Hard boundaries
 
-- **Dependency direction:** adapters → `@zealakit/omniselect-core` and adapters → the engine
+- **Dependency direction:** adapters → `@zealakit/omniselect` and adapters → the engine
   (peer). Core never imports React, Vue, Svelte, the engine, or any adapter. No adapter imports
   another Omniselect adapter. No circular dependencies.
 - **Core has zero runtime dependencies** and no DOM-framework or styling code.
@@ -95,7 +95,7 @@ pnpm monitor      # dependency dashboard at http://127.0.0.1:4177
   components, no fake implementations.
 - **Public packaging:** only the four adapters are published to npm. Core is `"private": true`
   and never published: `scripts/bundle-core.mjs` copies the built Core into each adapter
-  tarball (`dist/vendor/core/`), rewrites `@zealakit/omniselect-core` imports to relative paths,
+  tarball (`dist/vendor/core/`), rewrites `@zealakit/omniselect` imports to relative paths,
   and drops the Core dependency. Core keeps **no page-global state**: ids, live regions, layers
   and the gesture claim belong to the engine, which is shared across copies through its own
   versioned protocol (X11, spec §3). Never document Core as an install or configuration

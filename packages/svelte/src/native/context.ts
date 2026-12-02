@@ -1,4 +1,4 @@
-import type { NativeSelectController, NativeState } from "@zealakit/omniselect-core";
+import type { NativeSelectController, NativeState } from "@zealakit/omniselect";
 import { getContext } from "svelte";
 
 export type NativeContext = {

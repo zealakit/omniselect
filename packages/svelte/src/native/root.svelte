@@ -5,7 +5,7 @@
     nextId,
     type NativeSelectOptions,
     withoutUndefined,
-  } from "@zealakit/omniselect-core";
+  } from "@zealakit/omniselect";
   import { setContext, untrack, type Snippet } from "svelte";
   import { asNativeContext, NATIVE_KEY } from "./context.js";
 

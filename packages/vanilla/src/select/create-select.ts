@@ -15,7 +15,7 @@ import {
   visuallyHiddenStyle,
   type SelectMachineOptions,
   withoutUndefined,
-} from "@zealakit/omniselect-core";
+} from "@zealakit/omniselect";
 import { announce } from "@zealakit/ui-engine";
 import { createCompositionGuard, isImeComposing } from "@zealakit/ui-engine/keyboard";
 import {

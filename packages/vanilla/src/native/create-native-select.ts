@@ -1,4 +1,4 @@
-import { nextId } from "@zealakit/omniselect-core";
+import { nextId } from "@zealakit/omniselect";
 
 export type NativeSelectOptions = {
   /** Called when the user (or a form reset) changes the selection. */

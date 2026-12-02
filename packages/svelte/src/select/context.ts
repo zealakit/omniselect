@@ -1,4 +1,4 @@
-import type { SelectMachine, SelectState } from "@zealakit/omniselect-core";
+import type { SelectMachine, SelectState } from "@zealakit/omniselect";
 import type { Placement } from "@zealakit/ui-engine/position";
 import { getContext } from "svelte";
 

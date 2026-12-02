@@ -1,4 +1,4 @@
-import { checkStructure } from "@zealakit/omniselect-core";
+import { checkStructure } from "@zealakit/omniselect";
 import { type ButtonHTMLAttributes, forwardRef, useEffect, useRef } from "react";
 import { useMergedRef } from "../internal/merge-refs.js";
 import { useSelectContext } from "./context.js";

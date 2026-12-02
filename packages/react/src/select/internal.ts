@@ -1,4 +1,4 @@
-import type { Attrs, SelectMachine } from "@zealakit/omniselect-core";
+import type { Attrs, SelectMachine } from "@zealakit/omniselect";
 import { useSyncExternalStore } from "react";
 
 /**

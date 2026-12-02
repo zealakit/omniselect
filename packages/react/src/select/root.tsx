@@ -10,7 +10,7 @@ import {
   visuallyHiddenStyle,
   type SelectMachineOptions,
   withoutUndefined,
-} from "@zealakit/omniselect-core";
+} from "@zealakit/omniselect";
 import { announce } from "@zealakit/ui-engine";
 import type { Placement } from "@zealakit/ui-engine/position";
 import { type ReactNode, useCallback, useEffect, useId, useRef, useState } from "react";

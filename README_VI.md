@@ -6,7 +6,7 @@
 
 Các primitive Select và Combobox headless để xây dựng giao diện chọn giá trị bằng Vanilla TypeScript, React, Vue và Svelte.
 
-- **Core** — package logic dùng chung nội bộ cho selection, collection, điều hướng bàn phím và lọc, được đóng gói sẵn trong mọi adapter và không bao giờ được publish riêng.
+- **Core** — `@zealakit/omniselect`, package logic headless dùng chung cho selection, collection, điều hướng bàn phím và lọc. Dùng trực tiếp hoặc kết hợp với một adapter.
 - **Adapters** — các package React, Vue, Svelte và Vanilla. Mỗi adapter nổi listbox trên `@zealakit/ui-engine` (layer và `/position`) để định vị và đóng.
 - **An toàn với SSR** — import package không bao giờ chạm vào biến toàn cục của trình duyệt.
 
@@ -21,27 +21,25 @@ Omniselect chỉ xử lý trạng thái chọn, điều hướng bàn phím, thu
 
 | Package | Framework/Runtime | Documentation |
 | --- | --- | --- |
-| `@zealakit/omniselect-core` | Logic nội bộ (đóng gói sẵn, không có trên npm) | [README](https://github.com/zealakit/omniselect/blob/main/packages/core/README.md) |
+| `@zealakit/omniselect` | Core headless (độc lập framework) | [README](https://github.com/zealakit/omniselect/blob/main/packages/core/README.md) |
 | `@zealakit/omniselect-vanilla` | Vanilla JS / TS | [README](https://github.com/zealakit/omniselect/blob/main/packages/vanilla/README.md) |
 | `@zealakit/omniselect-react` | React 18 / 19 | [README](https://github.com/zealakit/omniselect/blob/main/packages/react/README.md) |
 | `@zealakit/omniselect-vue` | Vue 3.5+ | [README](https://github.com/zealakit/omniselect/blob/main/packages/vue/README.md) |
 | `@zealakit/omniselect-svelte` | Svelte 5 | [README](https://github.com/zealakit/omniselect/blob/main/packages/svelte/README.md) |
 
-Hãy cài một adapter cho framework của bạn cùng `@zealakit/ui-engine`, thứ mọi adapter khai báo là **peer** để mọi package Zealakit trên trang dùng chung một layer stack và một live region. Mỗi adapter đóng gói sẵn `@zealakit/omniselect-core`, vốn không được publish lên npm; bạn không bao giờ cài hay cấu hình core trực tiếp. Không cần overlay.
+Hãy cài `@zealakit/omniselect`, adapter cho framework của bạn và `@zealakit/ui-engine` (thứ cả core và mọi adapter khai báo là **peer** để mọi package Zealakit trên trang dùng chung một layer stack và một live region). Hoặc cài trực tiếp `@zealakit/omniselect` và `@zealakit/ui-engine` để dùng headless.
 
 ## Installation
 
 ```bash
-npm i @zealakit/omniselect-vanilla
-npm i @zealakit/ui-engine   # peer
-npm i @zealakit/omniselect-react
-npm i @zealakit/ui-engine   # peer
-npm i @zealakit/omniselect-vue
-npm i @zealakit/ui-engine   # peer
-npm i @zealakit/omniselect-svelte
-npm i @zealakit/ui-engine   # peer
+# With a framework adapter (3-piece install)
+pnpm add @zealakit/omniselect @zealakit/omniselect-vanilla @zealakit/ui-engine
+pnpm add @zealakit/omniselect @zealakit/omniselect-react @zealakit/ui-engine
+pnpm add @zealakit/omniselect @zealakit/omniselect-vue @zealakit/ui-engine
+pnpm add @zealakit/omniselect @zealakit/omniselect-svelte @zealakit/ui-engine
 
-# or yarn, pnpm, ...
+# Headless core only
+pnpm add @zealakit/omniselect @zealakit/ui-engine
 ```
 
 ## Examples

@@ -2,7 +2,7 @@ import {
   createNativeSelect,
   type NativeSelectOptions,
   withoutUndefined,
-} from "@zealakit/omniselect-core";
+} from "@zealakit/omniselect";
 import {
   defineComponent,
   type PropType,

@@ -11,15 +11,14 @@ Use `@zealakit/omniselect-react` for headless Select and Combobox primitives. Th
 keyboard navigation, and ARIA wiring on top of `@zealakit/ui-engine`. You own all CSS and
 visual markup.
 
-`@zealakit/omniselect-core` is an internal package bundled inside the adapter and not published
-to npm. Never install it or import from it in application code.
+`@zealakit/omniselect` (headless core) and `@zealakit/ui-engine` are required peer dependencies installed alongside `@zealakit/omniselect-react`.
 
 ## Install
 
 ```bash
-npm install @zealakit/omniselect-react
-# or: pnpm add @zealakit/omniselect-react
-# or: yarn add @zealakit/omniselect-react
+npm install @zealakit/omniselect @zealakit/omniselect-react @zealakit/ui-engine
+# or: pnpm add @zealakit/omniselect @zealakit/omniselect-react @zealakit/ui-engine
+# or: yarn add @zealakit/omniselect @zealakit/omniselect-react @zealakit/ui-engine
 ```
 
 Peer dependencies: `react` and `react-dom` `^18.0.0 || ^19.0.0`. The app already provides them.

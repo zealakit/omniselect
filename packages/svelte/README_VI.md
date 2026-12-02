@@ -16,14 +16,11 @@ Style các phần bằng CSS của bạn và các thuộc tính trạng thái `d
 ## Install
 
 ```bash
-npm install @zealakit/omniselect-svelte
-npm install @zealakit/ui-engine   # peer
-
-# or yarn, pnpm, ...
+pnpm add @zealakit/omniselect @zealakit/omniselect-svelte @zealakit/ui-engine
 ```
 
 Peer dependency: `svelte` `^5.0.0`. Ứng dụng đã có sẵn.
-`@zealakit/overlay-svelte` được cài tự động như một dependency. `@zealakit/omniselect-core` nội bộ được đóng gói sẵn trong package này và không được publish lên npm; không cần cài thêm gì khác. Chỉ hỗ trợ ESM.
+Peer dependency: `@zealakit/omniselect` và `@zealakit/ui-engine` (cùng peer của framework nếu có). Chỉ hỗ trợ ESM.
 
 ## NativeSelect
 
