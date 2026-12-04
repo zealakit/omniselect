@@ -1,16 +1,16 @@
 # Migration guide — omniselect 1.0.0 (engine, no overlay)
 
-Omniselect `1.0.0-beta.1` float the listbox on `@zealakit/ui-engine` (decision X4) instead of the
+Omniselect `1.0.0-beta.3` floats the listbox on `@zealakit/ui-engine` (decision X4) instead of the
 published `@zealakit/overlay-*` adapters. The component API is unchanged; the peer, some
 re-exports and two behaviours changed.
 
 ## 1. Install the engine as a peer
 
 ```bash
-npm i @zealakit/ui-engine @zealakit/omniselect-react
+npm i @zealakit/omniselect @zealakit/ui-engine @zealakit/omniselect-react
 ```
 
-- `@zealakit/ui-engine` is a **peer** (`^1.0.0-beta.1`): install it once per app so every Zealakit
+- `@zealakit/omniselect` and `@zealakit/ui-engine` are **peers** (`^1.0.0-beta.3`): install `@zealakit/ui-engine` once per app so every Zealakit
   package shares one layer stack and one live region.
 - **Remove `@zealakit/overlay-*`** if omniselect was the only package that needed it. No
   omniselect adapter depends on overlay any more, and there is no `@zealakit/overlay` in the
@@ -40,7 +40,7 @@ npm i @zealakit/ui-engine @zealakit/omniselect-react
 ## 4. What did not change
 
 - The public component and prop surface (`Select.Root/Control/Trigger/Value/Popover/List/Item/…`,
-  `NativeSelect`, `useNumberInput`-style hooks where present).
+  `NativeSelect`).
 - `closeOnSelect`, `openOnFocus`, `openOnInput`, `selectionBehavior`, `loop`, `matchWidth`,
   `portal`, `placement`, `offset` and the rest of the props.
 - CSS-only exit animation: the popover is hidden synchronously when nothing animates and waits for

@@ -2,7 +2,7 @@
 name: omniselect-svelte
 description: >-
   Use when adding @zealakit/omniselect-svelte to a Svelte 5 app: install, imports, and what the package
-  exports today. The Select and Combobox components land in later releases.
+  exports today.
 ---
 
 # Omniselect for Svelte
@@ -85,4 +85,4 @@ Import from the `/native` entry so the floating listbox stays out of the bundle.
 
 ## Status
 
-`NativeSelect`, `Select` (single and multiple, with forms), `Select.Input` (combobox), and `Select.LoadMore` are available. `Select.LoadMore` lands in a later release; do not generate code for them until a release documents them.
+`NativeSelect`, `Select` (single and multiple, with forms), `Select.Input` (combobox), and `Select.LoadMore` are available.

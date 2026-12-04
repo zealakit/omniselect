@@ -646,3 +646,57 @@ test("sync with an explicit undefined keeps the current prop", () => {
   assert.equal(machine.isOpen(), false, "disabled stays set: undefined is not a reset");
   machine.destroy();
 });
+
+test("[TEST-OS-02] 10,000-option mount with allowsEmptyCollection=false and bulk unmount stays linear", () => {
+  const machine = createSelectMachine<string>({
+    rootId: "perf-10k",
+    allowsEmptyCollection: false,
+    multiple: true,
+    defaultValue: Array.from({ length: 500 }, (_, i) => `k-${i}`),
+  });
+  const offs: (() => void)[] = [];
+  const t0 = performance.now();
+  machine.open("imperative");
+  for (let i = 0; i < 10_000; i += 1) {
+    offs.push(
+      machine.collection.register({
+        key: `k-${i}`,
+        value: `k-${i}`,
+        textValue: `Item ${i}`,
+        disabled: false,
+        groupId: null,
+      }),
+    );
+  }
+  const mountMs = performance.now() - t0;
+  assert.ok(mountMs < 1000, `10k mount took ${mountMs.toFixed(1)} ms`);
+  assert.equal(machine.isSelected("k-499"), true);
+  assert.equal(machine.isSelected("k-9999"), false);
+
+  const t1 = performance.now();
+  for (const off of offs) {
+    off();
+  }
+  const unmountMs = performance.now() - t1;
+  assert.ok(unmountMs < 1000, `10k unmount took ${unmountMs.toFixed(1)} ms`);
+  machine.destroy();
+});
+
+test("[TEST-OS-04] machine.destroy cancels pending microtask version update and handles edge keys", async () => {
+  const machine = createSelectMachine<unknown>({
+    rootId: "edge",
+    itemToKey: (v) => String(v),
+  });
+  let storeUpdates = 0;
+  machine.store.subscribe(() => {
+    storeUpdates += 1;
+  });
+  machine.collection.register({
+    key: "NaN",
+    value: Number.NaN,
+    textValue: "A".repeat(500),
+  });
+  machine.destroy();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal(storeUpdates, 0, "destroyed machine does not flush pending version microtask");
+});

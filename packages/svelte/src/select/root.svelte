@@ -2,7 +2,6 @@
   import {
     createSelectMachine,
     type FilterFn,
-    nextId,
     type SelectInputChangeReason,
     type SelectMessages,
     type SelectionBehavior,
@@ -113,7 +112,9 @@
   let inputEl: HTMLInputElement | null = $state(null);
 
   const handleValue = (next: unknown) => {
-    value = next as T | null | T[];
+    if (value !== undefined && onValueChange === undefined) {
+      value = next as T | null | T[];
+    }
     onValueChange?.(next as T | null | T[]);
   };
 
@@ -125,10 +126,12 @@
     });
   }
 
+  const uid = $props.id();
+  const rootId = `omniselect-${uid}`;
   const machine = untrack(() =>
     createSelectMachine<T>(
       withoutUndefined<SelectMachineOptions<T>>({
-        rootId: nextId("omniselect"),
+        rootId,
         multiple,
         maxSelected,
         announce,
@@ -148,7 +151,9 @@
         inputValue,
         defaultInputValue,
         onInputChange(next, reason) {
-          inputValue = next;
+          if (inputValue !== undefined && onInputChange === undefined) {
+            inputValue = next;
+          }
           onInputChange?.(next, reason);
         },
         filter,
@@ -160,7 +165,9 @@
         autoSelectOnTab,
         triggerLabel,
         onOpenChange(next, reason) {
-          open = next;
+          if (open !== undefined && onOpenChange === undefined) {
+            open = next;
+          }
           onOpenChange?.(next, reason);
           if (!next && (reason === "select" || reason === "escape" || reason === "tab")) {
             focusAfterClose();

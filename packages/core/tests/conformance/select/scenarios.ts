@@ -410,7 +410,6 @@ export const selectScenarios: Scenario[] = [
     name: "controlled: rejected change keeps the old value; setProps applies",
     skip: {
       vanilla: "no controlled mode",
-      svelte: "bindable props are overwritten locally",
     },
     steps: [
       { type: "click", target: "trigger" },

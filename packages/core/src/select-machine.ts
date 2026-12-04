@@ -416,12 +416,16 @@ export function createSelectMachine<T>(options: SelectMachineOptions<T>): Select
 
   // Items register one by one (1,000 items = 1,000 notifications). Re-render subscribers once
   // per microtask, or every subscriber would re-read the collection after every registration.
+  let destroyed = false;
   let versionScheduled = false;
   const unsubscribeCollection = collection.subscribe(() => {
     if (!versionScheduled) {
       versionScheduled = true;
       queueMicrotask(() => {
         versionScheduled = false;
+        if (destroyed) {
+          return;
+        }
         store.set({ version: collection.version() });
       });
     }
@@ -430,7 +434,7 @@ export function createSelectMachine<T>(options: SelectMachineOptions<T>): Select
       state.open &&
       !props.allowsEmptyCollection &&
       !state.hasLoading &&
-      collection.visible().length === 0
+      !collection.hasVisible()
     ) {
       machine.close("empty");
     }
@@ -455,19 +459,33 @@ export function createSelectMachine<T>(options: SelectMachineOptions<T>): Select
     }
     if (state.highlightedKey !== null) {
       const item = collection.get(state.highlightedKey);
-      if (!item || item.disabled || !collection.visible().some((v) => v.key === item.key)) {
+      if (!item || item.disabled || !collection.isVisible(item.key)) {
         store.set({ highlightedKey: null, highlightSource: null });
       }
     }
   });
 
-  const maxReached = (): boolean =>
-    multiple &&
-    props.maxSelected !== undefined &&
-    selection.keys(store.get().value).length >= props.maxSelected;
+  let cachedValueRef: unknown = Symbol();
+  let cachedSelectedKeys: string[] = [];
+  let cachedSelectedSet = new Set<string>();
+  const getSelectedSet = (): Set<string> => {
+    const value = store.get().value;
+    if (value !== cachedValueRef) {
+      cachedValueRef = value;
+      cachedSelectedKeys = selection.keys(value);
+      cachedSelectedSet = new Set(cachedSelectedKeys);
+    }
+    return cachedSelectedSet;
+  };
+  const getSelectedKeys = (): string[] => {
+    getSelectedSet();
+    return cachedSelectedKeys;
+  };
 
-  const blockedByMax = (key: string): boolean =>
-    maxReached() && !selection.keys(store.get().value).includes(key);
+  const maxReached = (): boolean =>
+    multiple && props.maxSelected !== undefined && getSelectedSet().size >= props.maxSelected;
+
+  const blockedByMax = (key: string): boolean => maxReached() && !getSelectedSet().has(key);
 
   const visibleNav = () =>
     collection.visible().map((item) => ({
@@ -737,7 +755,7 @@ export function createSelectMachine<T>(options: SelectMachineOptions<T>): Select
         valueCtl.set(values[0]);
       }
     },
-    selectedKeys: () => selection.keys(store.get().value),
+    selectedKeys: () => getSelectedKeys(),
     selectedItems() {
       const value = store.get().value;
       const list = Array.isArray(value) ? value : value === null ? [] : [value];
@@ -1038,7 +1056,7 @@ export function createSelectMachine<T>(options: SelectMachineOptions<T>): Select
       const list = Array.isArray(value) ? value : value === null ? [] : [value];
       return list.map((item) => machine.labelOf(item as T));
     },
-    isSelected: (key) => selection.keys(store.get().value).includes(key),
+    isSelected: (key) => getSelectedSet().has(key),
     registerClear() {
       store.set({ hasClear: true });
       return () => store.set({ hasClear: false });
@@ -1193,6 +1211,7 @@ export function createSelectMachine<T>(options: SelectMachineOptions<T>): Select
       }),
     },
     destroy() {
+      destroyed = true;
       unsubscribeCollection();
     },
   };

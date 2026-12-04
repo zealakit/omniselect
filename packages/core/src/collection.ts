@@ -32,6 +32,8 @@ export type Collection<T> = {
   items: () => CollectionItem<T>[];
   /** Items passing the current filter, in order. */
   visible: () => CollectionItem<T>[];
+  /** Whether at least one item passes the current filter ($O(1)$ fast path, no sort). */
+  hasVisible: () => boolean;
   /** Whether an item passes the current filter. */
   isVisible: (key: string) => boolean;
   /** Whether any item of a group passes the current filter. */
@@ -46,9 +48,11 @@ export type Collection<T> = {
   subscribe: (listener: () => void) => () => void;
 };
 
+const MAX_LABEL_CACHE = 16_384;
+
 export function createCollection<T>(options: CollectionOptions<T> = {}): Collection<T> {
   const entries = new Map<string, CollectionItem<T>>();
-  const order: string[] = [];
+  const order = new Set<string>();
   const groups = new Map<string, { disabled: boolean }>();
   const labels = new Map<string, string>();
   const listeners = new Set<() => void>();
@@ -64,6 +68,23 @@ export function createCollection<T>(options: CollectionOptions<T> = {}): Collect
     visibleGroups: Set<string>;
   } | null = null;
 
+  const setLabel = (key: string, text: string): void => {
+    if (labels.has(key)) {
+      labels.delete(key);
+    } else if (labels.size >= MAX_LABEL_CACHE) {
+      const oldest = labels.keys().next().value;
+      if (oldest !== undefined) {
+        labels.delete(oldest);
+      }
+    }
+    labels.set(key, text);
+  };
+
+  const withGroupDisabled = (item: CollectionItem<T>): CollectionItem<T> => {
+    const groupDisabled = item.groupId !== null && groups.get(item.groupId)?.disabled === true;
+    return groupDisabled && !item.disabled ? { ...item, disabled: true } : item;
+  };
+
   const bump = (): void => {
     version += 1;
     cache = null;
@@ -76,27 +97,36 @@ export function createCollection<T>(options: CollectionOptions<T> = {}): Collect
     if (cache && cache.v === version) {
       return cache;
     }
-    const base = order
-      .map((key) => entries.get(key))
-      .filter((item): item is CollectionItem<T> => item !== undefined)
-      .map((item) => ({
-        ...item,
-        disabled:
-          item.disabled || (item.groupId !== null && groups.get(item.groupId)?.disabled === true),
-      }));
+    const base: CollectionItem<T>[] = [];
+    for (const key of order) {
+      const item = entries.get(key);
+      if (item !== undefined) {
+        base.push(withGroupDisabled(item));
+      }
+    }
     const compare = options.compare;
     const items = compare ? [...base].sort(compare) : base;
-    const visible =
-      filter === false ? items : items.filter((item) => (filter as FilterFn<T>)(item, query));
+    const byKey = new Map<string, CollectionItem<T>>();
+    const visible: CollectionItem<T>[] = [];
+    const visibleKeys = new Set<string>();
+    const visibleGroups = new Set<string>();
+    for (const item of items) {
+      byKey.set(item.key, item);
+      if (filter === false || (filter as FilterFn<T>)(item, query)) {
+        visible.push(item);
+        visibleKeys.add(item.key);
+        if (item.groupId !== null) {
+          visibleGroups.add(item.groupId);
+        }
+      }
+    }
     cache = {
       v: version,
       items,
       visible,
-      byKey: new Map(items.map((item) => [item.key, item])),
-      visibleKeys: new Set(visible.map((item) => item.key)),
-      visibleGroups: new Set(
-        visible.flatMap((item) => (item.groupId === null ? [] : [item.groupId])),
-      ),
+      byKey,
+      visibleKeys,
+      visibleGroups,
     };
     return cache;
   };
@@ -111,19 +141,14 @@ export function createCollection<T>(options: CollectionOptions<T> = {}): Collect
         groupId: input.groupId ?? null,
         node: input.node,
       };
-      if (!entries.has(input.key)) {
-        order.push(input.key);
-      }
+      order.add(input.key);
       entries.set(input.key, item);
-      labels.set(input.key, input.textValue);
+      setLabel(input.key, input.textValue);
       bump();
       return () => {
         if (entries.get(input.key) === item) {
           entries.delete(input.key);
-          const at = order.indexOf(input.key);
-          if (at !== -1) {
-            order.splice(at, 1);
-          }
+          order.delete(input.key);
           bump();
         }
       };
@@ -136,7 +161,7 @@ export function createCollection<T>(options: CollectionOptions<T> = {}): Collect
       const next = { ...current, ...patch, key } as CollectionItem<T>;
       entries.set(key, next);
       if (patch.textValue !== undefined) {
-        labels.set(key, patch.textValue);
+        setLabel(key, patch.textValue);
       }
       bump();
     },
@@ -150,9 +175,44 @@ export function createCollection<T>(options: CollectionOptions<T> = {}): Collect
     },
     items: () => resolve().items,
     visible: () => resolve().visible,
-    isVisible: (key) => resolve().visibleKeys.has(key),
+    hasVisible() {
+      if (entries.size === 0) {
+        return false;
+      }
+      if (filter === false) {
+        return true;
+      }
+      if (cache && cache.v === version) {
+        return cache.visible.length > 0;
+      }
+      for (const item of entries.values()) {
+        if ((filter as FilterFn<T>)(withGroupDisabled(item), query)) {
+          return true;
+        }
+      }
+      return false;
+    },
+    isVisible(key) {
+      if (cache && cache.v === version) {
+        return cache.visibleKeys.has(key);
+      }
+      const item = entries.get(key);
+      if (!item) {
+        return false;
+      }
+      if (filter === false) {
+        return true;
+      }
+      return (filter as FilterFn<T>)(withGroupDisabled(item), query);
+    },
     groupHasVisible: (groupId) => resolve().visibleGroups.has(groupId),
-    get: (key) => resolve().byKey.get(key),
+    get(key) {
+      if (cache && cache.v === version) {
+        return cache.byKey.get(key);
+      }
+      const item = entries.get(key);
+      return item ? withGroupDisabled(item) : undefined;
+    },
     setFilter(nextQuery, nextFilter) {
       query = nextQuery;
       filter = nextFilter === undefined ? defaultFilter : nextFilter;

@@ -2,7 +2,7 @@
 name: omniselect-vanilla
 description: >-
   Use when adding @zealakit/omniselect-vanilla to a plain TypeScript or JavaScript app: install, imports, and what the package
-  exports today. The Select and Combobox components land in later releases.
+  exports today.
 ---
 
 # Omniselect for Vanilla
@@ -69,4 +69,4 @@ const select = createSelect(rootElement, {
 
 ## Status
 
-`NativeSelect`, `Select` (single and multiple, with forms), `Select.Input` (combobox), and `Select.LoadMore` are available. `Select.LoadMore` lands in a later release; do not generate code for them until a release documents them.
+`NativeSelect`, `Select` (single and multiple, with forms), `Select.Input` (combobox), and `Select.LoadMore` are available.

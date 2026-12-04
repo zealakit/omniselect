@@ -14,7 +14,7 @@ Read `.agents/AGENTS.md` first. Keep this file compact.
 ## Map
 
 ```text
-vanilla ─┐                      ┌─> @zealakit/omniselect (private, no deps)
+vanilla ─┐                      ┌─> @zealakit/omniselect (published core, no deps)
 react ───┤  adapters import ────┤
 vue ─────┤                      └─> @zealakit/ui-engine (peer: layers + /position)
 svelte ──┘
@@ -138,18 +138,18 @@ when the finding no longer applies.
 
 ## Release
 
-- All five packages share one version. Vanilla, React, Vue, and Svelte are the only packages on
-  npm. Core is private: adapters keep `workspace:^` in the repository, and
-  `scripts/bundle-core.mjs` (used by `pnpm pack:packages` and the publish script) vendors the
-  built Core into each tarball under `dist/vendor/core/` and rewrites the imports.
+- All five packages (`@zealakit/omniselect`, `-vanilla`, `-react`, `-vue`, `-svelte`) share one
+  version and are published on npm. Adapters declare `@zealakit/omniselect` and `@zealakit/ui-engine`
+  as `peerDependencies`, keeping `workspace:^` for Core in the monorepo (`pnpm pack:packages` and
+  `scripts/npm-publish.ts` rewrite `workspace:` ranges to the release version).
 - Core keeps **no page-global state** (03-1 removed it): ids, the live region, layers and the
   gesture claim come from the engine, which shares them across copies through its own versioned
   protocol (X11). `tests/bundled-copies.test.ts` proves two bundled copies never mint the same id.
 - Peer ranges: React `^18.0.0 || ^19.0.0`, Vue `^3.5.0`, Svelte `^5.0.0`.
 - Preflight: `pnpm install --frozen-lockfile`, `pnpm clean`, `pnpm check`, `pnpm readme:check`,
   build every example, then `pnpm pack:packages` (tarballs in `artifacts/`, no publish).
-- Inspect each adapter tarball: only `package.json`, `README*.md`, `LICENSE`, and `dist/**`; no
-  `workspace:`; no `@zealakit/omniselect` outside `dist/vendor/core/`; no other component package in any dependency field; `main`/`module`/
+- Inspect each tarball: only `package.json`, `README*.md`, `LICENSE`, and `dist/**`; no
+  `workspace:`; no other component package in any dependency field; `main`/`module`/
   `types`/`exports` point into `dist`; no sources, tests, source maps, or credentials.
 - Validate tarballs in temporary projects outside the repository, never with `workspace:*`
   aliases.

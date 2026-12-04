@@ -78,7 +78,30 @@ export function readFormData(root: ParentNode): [string, string][] {
 }
 
 function encodeKey(key: string): string {
-  return encodeURIComponent(key).replaceAll("%", "_");
+  if (!/[\uD800-\uDFFF]/.test(key)) {
+    return encodeURIComponent(key).replaceAll("_", "_5F").replaceAll("%", "_");
+  }
+  let out = "";
+  for (let i = 0; i < key.length; i += 1) {
+    const code = key.charCodeAt(i);
+    if (code >= 0xd800 && code <= 0xdbff) {
+      const next = i + 1 < key.length ? key.charCodeAt(i + 1) : 0;
+      if (next >= 0xdc00 && next <= 0xdfff) {
+        out += encodeURIComponent(key.slice(i, i + 2)).replaceAll("%", "_");
+        i += 1;
+        continue;
+      }
+      out += `_u${code.toString(16).toUpperCase()}`;
+      continue;
+    }
+    if (code >= 0xdc00 && code <= 0xdfff) {
+      out += `_u${code.toString(16).toUpperCase()}`;
+      continue;
+    }
+    const ch = key.charAt(i);
+    out += ch === "_" ? "_5F" : encodeURIComponent(ch).replaceAll("%", "_");
+  }
+  return out;
 }
 
 /** Select part lookup. Popover content is portaled, so the whole document is searched. */
