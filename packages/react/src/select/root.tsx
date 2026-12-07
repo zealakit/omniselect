@@ -199,6 +199,12 @@ export function Root<T>(props: SelectRootProps<T>) {
   }
   const machine = machineRef.current;
 
+  useEffect(() => {
+    return () => {
+      machine.destroy();
+    };
+  }, [machine]);
+
   useIsomorphicLayoutEffect(() => {
     machine.sync({
       value: value as never,

@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { nextId } from "@zealakit/omniselect";
 import { flushSync, hydrate, tick, unmount } from "svelte";
 import Page from "./fixtures/hydration-page.svelte";
 
@@ -54,6 +55,8 @@ test("[NQ11] Svelte: server markup hydrates with no warnings and identical ids/a
   document.body.append(target);
   const server = surface(target);
   assert.match(server, /aria-|id=/);
+  nextId("omniselect");
+  nextId("omniselect");
 
   const messages: string[] = [];
   const { warn, error } = console;

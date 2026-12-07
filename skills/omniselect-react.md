@@ -2,7 +2,7 @@
 name: omniselect-react
 description: >-
   Use when adding @zealakit/omniselect-react to a React 18/19 app: install, imports, and what the package
-  exports today. The Select and Combobox components land in later releases.
+  exports today.
 ---
 
 # Omniselect for React
@@ -85,4 +85,4 @@ Import from the `/native` entry so the floating listbox stays out of the bundle.
 
 ## Status
 
-`NativeSelect`, `Select` (single and multiple, with forms), `Select.Input` (combobox), and `Select.LoadMore` are available. `Select.LoadMore` lands in a later release; do not generate code for them until a release documents them.
+`NativeSelect`, `Select` (single and multiple, with forms), `Select.Input` (combobox), and `Select.LoadMore` are available.

@@ -148,9 +148,12 @@ export const ItemIndicator = defineComponent({
     if (!item) {
       throw new Error("Select.ItemIndicator must be rendered inside Select.Item.");
     }
-    return () => {
+    const isSelected = computed(() => {
       version.value;
-      const selected = machine.isSelected(item.key());
+      return machine.isSelected(item.key());
+    });
+    return () => {
+      const selected = isSelected.value;
       if (!selected && !props.forceMount) {
         return null;
       }

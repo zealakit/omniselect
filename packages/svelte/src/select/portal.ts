@@ -18,7 +18,11 @@ export const portal: Action<HTMLElement, PortalParams | undefined> = (node, para
   const resolve = (): Element | null => {
     const target = current?.target;
     if (typeof target === "string") {
-      return document.querySelector(target);
+      try {
+        return document.querySelector(target);
+      } catch {
+        return null;
+      }
     }
     return target ?? document.body;
   };

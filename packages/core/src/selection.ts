@@ -27,11 +27,26 @@ export function createSelection<T>(options: {
   itemToKey: ItemToKey<T>;
 }): SelectionModel<T> {
   const { mode, itemToKey } = options;
+  const keySetCache = new WeakMap<readonly T[], Set<string>>();
   const toList = (current: T | null | T[]): T[] =>
     Array.isArray(current) ? current : current === null ? [] : [current];
+  const getKeySet = (current: readonly T[]): Set<string> => {
+    let set = keySetCache.get(current);
+    if (!set) {
+      set = new Set(current.map(itemToKey));
+      keySetCache.set(current, set);
+    }
+    return set;
+  };
   const has = (current: T | null | T[], value: T): boolean => {
+    if (current === null) {
+      return false;
+    }
     const key = itemToKey(value);
-    return toList(current).some((item) => itemToKey(item) === key);
+    if (Array.isArray(current)) {
+      return current.length === 0 ? false : getKeySet(current).has(key);
+    }
+    return itemToKey(current) === key;
   };
 
   const model: SelectionModel<T> = {

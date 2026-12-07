@@ -22,7 +22,7 @@
     ...rest
   }: Props = $props();
 
-  const { machine, snapshot } = getSelectContext("Item");
+  const { machine } = getSelectContext("Item");
   const group = getContext<{ groupId: string } | undefined>(GROUP_KEY);
   let element: HTMLDivElement | undefined = $state();
   const key = $derived(machine.itemToKey(value));
@@ -63,18 +63,45 @@
     });
   });
 
+  function computeItemStateKey(k: string): string {
+    const state = machine.store.get();
+    const highlighted = state.highlightedKey === k;
+    return [
+      !registered || machine.collection.isVisible(k),
+      machine.isSelected(k),
+      highlighted,
+      highlighted ? state.highlightSource : "",
+      machine.collection.get(k)?.disabled ?? false,
+      machine.maxReached(),
+      machine.ids.item(k),
+    ].join("|");
+  }
+
+  let itemStateKey = $state(untrack(() => computeItemStateKey(key)));
+  $effect.pre(() => {
+    const k = key;
+    void registered;
+    itemStateKey = computeItemStateKey(k);
+    return machine.store.subscribe(() => {
+      const next = computeItemStateKey(k);
+      if (next !== itemStateKey) {
+        itemStateKey = next;
+      }
+    });
+  });
+
   const visible = $derived.by(() => {
-    void $snapshot;
+    void itemStateKey;
     // Until the first registration an item is shown (the filter does not know it yet).
     return !registered || machine.collection.isVisible(key);
   });
 
   const attrs = $derived.by(() => {
-    void $snapshot;
+    void itemStateKey;
     return machine.attrs.item(key);
   });
   const keyboardHighlight = $derived.by(() => {
-    void $snapshot;
+    void itemStateKey;
     const state = machine.store.get();
     return state.highlightedKey === key && state.highlightSource === "keyboard";
   });

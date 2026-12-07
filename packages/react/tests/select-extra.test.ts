@@ -439,3 +439,27 @@ test("opening never scrolls the page: no scrollIntoView, and every focus() passe
     "all library focus() calls pass preventScroll",
   );
 });
+
+test("[TEST-OS-04] React Root unmount invokes machine.destroy() without leaking microtasks", async () => {
+  const { unmount } = render(
+    h(
+      Select.Root as never,
+      { portal: false, defaultOpen: true },
+      h(Select.Control, null, h(Select.Trigger, null, h(Select.Value, { placeholder: "Pick" }))),
+      h(
+        Select.Popover,
+        null,
+        h(
+          Select.List,
+          null,
+          h(Select.Item as never, { value: "a" }, "Alpha"),
+          h(Select.Item as never, { value: "b" }, "Beta"),
+        ),
+      ),
+    ),
+  );
+  assert.ok(document.querySelector("[role=listbox]"));
+  unmount();
+  await flush();
+  assert.equal(document.querySelector("[role=listbox]"), null);
+});

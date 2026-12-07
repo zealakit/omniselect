@@ -132,7 +132,6 @@ export const formScenarios: Scenario[] = [
     name: "form reset in controlled mode asks the parent",
     skip: {
       vanilla: "no controlled mode",
-      svelte: "bindable props are overwritten locally",
     },
     steps: [
       { type: "resetForm" },

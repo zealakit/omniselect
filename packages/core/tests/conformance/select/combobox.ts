@@ -353,7 +353,6 @@ export const comboboxScenarios: Scenario[] = [
     name: "controlled inputValue waits for the parent",
     skip: {
       vanilla: "no controlled mode",
-      svelte: "bindable props are overwritten locally",
     },
     steps: [
       { type: "fill", text: "a" },

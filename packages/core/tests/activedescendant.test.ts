@@ -40,6 +40,11 @@ test("[OS-AD-1] a key is encoded into something an id can hold", () => {
   assert.ok(!encoded.includes("%"), "no percent-escapes left behind");
   assert.equal(encodeKey("x y%z"), encodeKey("x y%z"), "deterministic");
   assert.notEqual(encodeKey("a b"), encodeKey("ab"), "distinct keys stay distinct");
+  assert.notEqual(encodeKey("a b"), encodeKey("a_20b"), "underscore does not collide with %20");
+  assert.notEqual(encodeKey("\uD800"), encodeKey("_uD800"), "lone surrogate stays distinct");
+  assert.doesNotThrow(() => encodeKey("\uD800"), "lone high surrogate does not throw URIError");
+  assert.doesNotThrow(() => encodeKey("\uDC00"), "lone low surrogate does not throw URIError");
+  assert.ok(encodeKey("\uD83D\uDE00").length > 0, "valid surrogate pair encodes cleanly");
 });
 
 test("[OS-AD-2] aria-activedescendant equals the highlighted option's id", () => {
