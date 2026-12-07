@@ -1,6 +1,6 @@
 {
   "name": "@zealakit/omniselect-svelte-example",
-  "version": "1.0.0-beta.3",
+  "version": "1.0.0-beta.4",
   "private": true,
   "description": "Omniselect integration demos and smoke test.",
   "type": "module",
@@ -14,7 +14,7 @@
     "@tanstack/svelte-form": "^1.33.5",
     "@zealakit/omniselect": "workspace:^",
     "@zealakit/omniselect-svelte": "workspace:*",
-    "@zealakit/ui-engine": "^1.0.0-beta.1",
+    "@zealakit/ui-engine": "^1.0.0-beta.2",
     "svelte": "^5.41.0",
     "zod": "^4.6.7"
   },

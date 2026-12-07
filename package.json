@@ -1,6 +1,6 @@
 {
   "name": "@zealakit/omniselect-workspace",
-  "version": "1.0.0-beta.3",
+  "version": "1.0.0-beta.4",
   "private": true,
   "description": "Headless, accessible selection components for building modern UIs.",
   "keywords": [
@@ -72,11 +72,11 @@
     "check:isolation": "node scripts/check-isolation.mjs"
   },
   "devDependencies": {
-    "@types/node": "^24.19.0",
+    "@types/node": "^26.6.11",
     "axe-core": "^4.14.1",
     "esbuild": "^0.28.2",
-    "oxfmt": "0.79.0",
-    "oxlint": "1.94.0",
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0",
     "typescript": "^6.0.3"
   }
 }
