@@ -28,13 +28,13 @@ Load the omniselect skill before code, test, docs, or release work. Keep hard ru
 | Vue adapter | `packages/vue/` | `@zealakit/omniselect-vue` |
 | Svelte adapter | `packages/svelte/` | `@zealakit/omniselect-svelte` |
 | Integration examples | `examples/{vanilla,react,vue,svelte,nextjs}/` | private |
-| Product documentation | root `README*.md` + `packages/*/README*.md` (EN, VI, CN) | — |
+| Product documentation | `README.md` (root `README.md` symlink) + `docs/overview/overview.<locale>.md` + `docs/packages/<pkg>/overview.<locale>.md` + `docs/specs/migration/migration.<locale>.md` (9 locales) | — |
 | User-facing integration skills | `skills/omniselect-*.md` | — |
 | Dependency monitor | `monitor/` | local dashboard |
 | Release packaging helper | `scripts/pack-packages.mjs` | — |
 | README structure check | `scripts/check-readmes.mjs` | — |
 | Agent skills | `.agents/skills/{omniselect,readme-system}/SKILL.md` | — |
-| README cover image | `assets/images/omniselect-cover.svg` | — |
+| README cover image | `assets/images/omniselect-cover.jpg` | — |
 
 ## Commands
 
@@ -54,7 +54,7 @@ pnpm release:check # full checks + package tarballs (no publish)
 pnpm npm:publish:check # build + test all five, pack/inspect all five packages (no publish)
 pnpm npm:publish:all   # same preflight, then publish all five packages
 pnpm size         # gzip budgets per adapter entry (and `/native` must carry no floating code)
-pnpm readme:check # README structure: EN/VI/CN parity, absolute links, H1 = package name
+pnpm readme:check # README structure: 9-locale parity, symlink, npm cards, no wrapped paragraphs
 
 pnpm dev:vanilla
 pnpm dev:react
@@ -97,10 +97,7 @@ pnpm monitor      # dependency dashboard at http://127.0.0.1:4177
   No bundled CSS/themes, no schema validation, no JS animation engine. Virtualization,
   creatable options, and built-in tag components are out of scope unless explicitly requested.
   The public surface is frozen at 1.0.0 (`packages/*/tests/api.test.ts`).
-- **Documentation:** There is intentionally no `docs/` folder and no separate docs app. Product
-  documentation lives only in the root README and package READMEs, in EN, VI, and CN, following
-  the [readme-system skill](skills/readme-system/SKILL.md).
-  Keep runnable integration references in `examples/`.
+- **Documentation:** Root `README.md` is a relative short overview at root `README.md`. Full 9-locale product overviews live in `docs/overview/overview.<locale>.md` and `docs/packages/<pkg>/overview.<locale>.md`, and specs/migration guides live in `docs/specs/<spec>/<spec>.<locale>.md` (indexed in `docs/specs/README.md`). Published subpackages keep concise real English `packages/<pkg>/README.md` npm cards linking to all 9 locales, following the [readme-system skill](skills/readme-system/SKILL.md). Keep runnable integration references in `examples/`.
 
 ## Definition of done
 

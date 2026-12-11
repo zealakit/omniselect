@@ -1,6 +1,6 @@
 # Zealakit Omniselect
 
-[English](https://github.com/zealakit/omniselect/blob/main/README.md) | [Tiếng Việt](https://github.com/zealakit/omniselect/blob/main/README_VI.md) | [中文](https://github.com/zealakit/omniselect/blob/main/README_CN.md)
+[English](https://github.com/zealakit/omniselect/blob/main/docs/overview/overview.en-US.md) | [Tiếng Việt](https://github.com/zealakit/omniselect/blob/main/docs/overview/overview.vi-VN.md) | [中文](https://github.com/zealakit/omniselect/blob/main/docs/overview/overview.zh-CN.md) | [Русский](https://github.com/zealakit/omniselect/blob/main/docs/overview/overview.ru-RU.md) | [Español](https://github.com/zealakit/omniselect/blob/main/docs/overview/overview.es-ES.md) | [日本語](https://github.com/zealakit/omniselect/blob/main/docs/overview/overview.ja-JP.md) | [ລາວ](https://github.com/zealakit/omniselect/blob/main/docs/overview/overview.lo-LA.md) | [Français](https://github.com/zealakit/omniselect/blob/main/docs/overview/overview.fr-FR.md) | [Deutsch](https://github.com/zealakit/omniselect/blob/main/docs/overview/overview.de-DE.md)
 
 ![Zealakit Omniselect cover](https://github.com/zealakit/omniselect/blob/main/assets/images/omniselect-cover.jpg?raw=true)
 
@@ -10,10 +10,10 @@ Các primitive Select và Combobox headless để xây dựng giao diện chọn
 - **Adapters** — các package React, Vue, Svelte và Vanilla. Mỗi adapter nổi listbox trên `@zealakit/ui-engine` (layer và `/position`) để định vị và đóng.
 - **An toàn với SSR** — import package không bao giờ chạm vào biến toàn cục của trình duyệt.
 
-Omniselect chỉ xử lý trạng thái chọn, điều hướng bàn phím, thuộc tính accessibility và kết nối với Overlay. Không kèm style, theme hay icon.
+Omniselect chỉ xử lý trạng thái chọn, điều hướng bàn phím, thuộc tính accessibility và kết nối popover trên engine. Không kèm style, theme hay icon.
 
 > **Note**
-> Omniselect là bộ primitive headless tập trung cho Select và Combobox, xây dựng trên Zealakit Overlay. Không kèm CSS và không render markup có kiểu dáng, nên mọi quyết định visual đều thuộc về bạn. Virtualization, tùy chọn do người dùng tạo và component tag dựng sẵn chưa được triển khai.
+> Omniselect là bộ primitive headless tập trung cho Select và Combobox, xây dựng trên `@zealakit/ui-engine`. Không kèm CSS và không render markup có kiểu dáng, nên mọi quyết định visual đều thuộc về bạn. Virtualization, tùy chọn do người dùng tạo và component tag dựng sẵn chưa được triển khai.
 >
 > Omniselect không phải là bản thay thế cho một UI library hay design system đầy đủ. Hãy dùng khi bạn cần các primitive chọn giá trị có accessibility mà không phải kéo theo một bộ UI lớn, hoặc khi select trong thư viện hiện tại khó restyle.
 
@@ -21,11 +21,11 @@ Omniselect chỉ xử lý trạng thái chọn, điều hướng bàn phím, thu
 
 | Package | Framework/Runtime | Documentation |
 | --- | --- | --- |
-| `@zealakit/omniselect` | Core headless (độc lập framework) | [README](https://github.com/zealakit/omniselect/blob/main/packages/core/README.md) |
-| `@zealakit/omniselect-vanilla` | Vanilla JS / TS | [README](https://github.com/zealakit/omniselect/blob/main/packages/vanilla/README.md) |
-| `@zealakit/omniselect-react` | React 18 / 19 | [README](https://github.com/zealakit/omniselect/blob/main/packages/react/README.md) |
-| `@zealakit/omniselect-vue` | Vue 3.5+ | [README](https://github.com/zealakit/omniselect/blob/main/packages/vue/README.md) |
-| `@zealakit/omniselect-svelte` | Svelte 5 | [README](https://github.com/zealakit/omniselect/blob/main/packages/svelte/README.md) |
+| `@zealakit/omniselect` | Core headless (độc lập framework) | [Overview](https://github.com/zealakit/omniselect/blob/main/docs/packages/core/overview.vi-VN.md) |
+| `@zealakit/omniselect-vanilla` | Vanilla JS / TS | [Overview](https://github.com/zealakit/omniselect/blob/main/docs/packages/vanilla/overview.vi-VN.md) |
+| `@zealakit/omniselect-react` | React 18 / 19 | [Overview](https://github.com/zealakit/omniselect/blob/main/docs/packages/react/overview.vi-VN.md) |
+| `@zealakit/omniselect-vue` | Vue 3.5+ | [Overview](https://github.com/zealakit/omniselect/blob/main/docs/packages/vue/overview.vi-VN.md) |
+| `@zealakit/omniselect-svelte` | Svelte 5 | [Overview](https://github.com/zealakit/omniselect/blob/main/docs/packages/svelte/overview.vi-VN.md) |
 
 Hãy cài `@zealakit/omniselect`, adapter cho framework của bạn và `@zealakit/ui-engine` (thứ cả core và mọi adapter khai báo là **peer** để mọi package Zealakit trên trang dùng chung một layer stack và một live region). Hoặc cài trực tiếp `@zealakit/omniselect` và `@zealakit/ui-engine` để dùng headless.
 
@@ -51,6 +51,10 @@ pnpm install
 pnpm build
 pnpm dev:vanilla   # or dev:react, dev:vue, dev:svelte, dev:nextjs
 ```
+
+## Specs
+
+- [Hướng dẫn chuyển đổi (1.0.0)](https://github.com/zealakit/omniselect/blob/main/docs/specs/migration/migration.vi-VN.md) — nâng cấp từ `@zealakit/overlay-*` lên `@zealakit/ui-engine`.
 
 ## Agent Skills
 

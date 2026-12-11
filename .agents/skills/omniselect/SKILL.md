@@ -20,7 +20,7 @@ vue ─────┤                      └─> @zealakit/ui-engine (peer: l
 svelte ──┘
 
 examples/* -> adapters
-READMEs (EN/VI/CN) -> product documentation
+docs/* (9 locales) -> product documentation & specs
 ```
 
 - **Core** (`packages/core`) owns framework-independent logic: selection model, option
@@ -29,8 +29,7 @@ READMEs (EN/VI/CN) -> product documentation
 - **Adapters** own framework lifecycle and idiomatic APIs, and float the listbox on the engine:
   `createLayer` for dismissal, `computePosition`/`autoUpdate` from `/position` for placement,
   and their own portal (`createPortal`, `Teleport`, a portal action, or a DOM move).
-- **Docs** live only in the root and package READMEs (EN, VI, CN), structured by the
-  [readme-system skill](../readme-system/SKILL.md). There is no `docs/` folder.
+- **Docs** live in `README.md` (symlinked at root `README.md`), `docs/overview/overview.<locale>.md`, `docs/packages/<pkg>/overview.<locale>.md`, and `docs/specs/` across 9 locales, structured by the [readme-system skill](../readme-system/SKILL.md). Published subpackages keep concise real English `packages/<pkg>/README.md` npm cards.
 
 ## Tree
 
@@ -46,12 +45,17 @@ omniselect/
 ├── CLAUDE.md    -> .agents/AGENTS.md
 ├── .cursor      -> .agents
 ├── assets/images/                 # README cover image
+├── docs/
+│   ├── README.md                  # root hub (symlinked by README.md)
+│   ├── overview/                  # 9-locale root overviews
+│   ├── packages/<pkg>/            # 9-locale package overviews
+│   └── specs/                     # specs/README.md + 9-locale migration guides
 ├── examples/                      # vanilla, react, vue, svelte, nextjs
-├── packages/{core,vanilla,react,vue,svelte}/   # src/, tests/, generated dist/
+├── packages/{core,vanilla,react,vue,svelte}/   # src/, tests/, README.md (npm card), generated dist/
 ├── monitor/                       # local dependency dashboard
 ├── scripts/                       # packaging + README check
 ├── skills/omniselect-*.md         # user-facing integration skills
-└── README.md, README_VI.md, README_CN.md
+└── README.md -> README.md
 ```
 
 ## Boundaries

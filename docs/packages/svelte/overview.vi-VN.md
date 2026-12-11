@@ -1,10 +1,10 @@
-# @zealakit/omniselect-vue
+# @zealakit/omniselect-svelte
 
-[English](https://github.com/zealakit/omniselect/blob/main/packages/vue/README.md) | [Tiếng Việt](https://github.com/zealakit/omniselect/blob/main/packages/vue/README_VI.md) | [中文](https://github.com/zealakit/omniselect/blob/main/packages/vue/README_CN.md)
+[English](https://github.com/zealakit/omniselect/blob/main/docs/packages/svelte/overview.en-US.md) | [Tiếng Việt](https://github.com/zealakit/omniselect/blob/main/docs/packages/svelte/overview.vi-VN.md) | [中文](https://github.com/zealakit/omniselect/blob/main/docs/packages/svelte/overview.zh-CN.md) | [Русский](https://github.com/zealakit/omniselect/blob/main/docs/packages/svelte/overview.ru-RU.md) | [Español](https://github.com/zealakit/omniselect/blob/main/docs/packages/svelte/overview.es-ES.md) | [日本語](https://github.com/zealakit/omniselect/blob/main/docs/packages/svelte/overview.ja-JP.md) | [ລາວ](https://github.com/zealakit/omniselect/blob/main/docs/packages/svelte/overview.lo-LA.md) | [Français](https://github.com/zealakit/omniselect/blob/main/docs/packages/svelte/overview.fr-FR.md) | [Deutsch](https://github.com/zealakit/omniselect/blob/main/docs/packages/svelte/overview.de-DE.md)
 
 ![Zealakit Omniselect cover](https://github.com/zealakit/omniselect/blob/main/assets/images/omniselect-cover.jpg?raw=true)
 
-Select và Combobox headless cho Vue. Bạn tự quyết định style hiển thị.
+Select và Combobox headless cho Svelte. Bạn tự quyết định style hiển thị.
 
 Style các phần bằng CSS của bạn và các thuộc tính trạng thái `data-*`. Omniselect không kèm CSS, icon hay animation.
 
@@ -16,10 +16,9 @@ Style các phần bằng CSS của bạn và các thuộc tính trạng thái `d
 ## Install
 
 ```bash
-pnpm add @zealakit/omniselect @zealakit/omniselect-vue @zealakit/ui-engine
+pnpm add @zealakit/omniselect @zealakit/omniselect-svelte @zealakit/ui-engine
 ```
 
-Peer dependency: `vue` `^3.5.0`. Ứng dụng đã có sẵn.
 Peer dependency: `@zealakit/omniselect` và `@zealakit/ui-engine` (cùng peer của framework nếu có). Chỉ hỗ trợ ESM.
 
 ## NativeSelect
@@ -28,38 +27,35 @@ Peer dependency: `@zealakit/omniselect` và `@zealakit/ui-engine` (cùng peer c�
 
 ### Quick start
 
-```vue
-<script setup lang="ts">
-import { ref } from "vue";
-import { NativeSelect } from "@zealakit/omniselect-vue/native";
+```svelte
+<script lang="ts">
+  import { NativeSelect } from "@zealakit/omniselect-svelte/native";
 
-const fruit = ref("apple");
+  let fruit = $state("apple");
 </script>
 
-<template>
-  <NativeSelect.Root v-model="fruit" name="fruit">
-    <NativeSelect.Label>Fruit</NativeSelect.Label>
-    <NativeSelect.Control>
-      <NativeSelect.Option value="apple">Apple</NativeSelect.Option>
-      <NativeSelect.Option value="banana">Banana</NativeSelect.Option>
-    </NativeSelect.Control>
-    <NativeSelect.Indicator>▾</NativeSelect.Indicator>
-  </NativeSelect.Root>
-</template>
+<NativeSelect.Root bind:value={fruit} name="fruit">
+  <NativeSelect.Label>Fruit</NativeSelect.Label>
+  <NativeSelect.Control>
+    <NativeSelect.Option value="apple">Apple</NativeSelect.Option>
+    <NativeSelect.Option value="banana">Banana</NativeSelect.Option>
+  </NativeSelect.Control>
+  <NativeSelect.Indicator>▾</NativeSelect.Indicator>
+</NativeSelect.Root>
 ```
 
 ### Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `modelValue` (`v-model`) | `T \| null` (`T[]` with `multiple`) | — | Giá trị được điều khiển. |
+| `value` (`bind:value`) | `T \| null` (`T[]` with `multiple`) | — | Giá trị được điều khiển. |
 | `defaultValue` | same | `null` (`[]`) | Giá trị ban đầu khi không điều khiển. |
-| `@valueChange` | `(value) => void` | — | Được gọi ở mỗi thay đổi của người dùng và khi reset form. |
+| `onValueChange` | `(value) => void` | — | Được gọi ở mỗi thay đổi của người dùng và khi reset form. |
 | `multiple` | `boolean` | `false` | Chọn một mảng thay vì một giá trị. |
-| `itemToKey` | `(value) => string` | `String` | Ánh xạ giá trị sang `<option value>` và giá trị form được gửi đi. |
+| `itemToKey` | `(value: T) => string` | `String` | Ánh xạ giá trị sang `<option value>` và giá trị form được gửi đi. |
 | `name`, `form`, `required`, `disabled`, `autocomplete` | native | — | Được chuyển tiếp tới `<select>`. |
 | `invalid` | `boolean` | `false` | Đánh dấu trường không hợp lệ từ bên ngoài, ví dụ lỗi từ thư viện form: đặt `data-invalid` và `aria-invalid`. Không bị xóa khi giá trị thay đổi. |
-| default slot | `VNode[]` | — | Các part. Root không render phần tử nào. |
+| `children` | `Snippet` | — | Các part. Root không render phần tử nào. |
 
 ### Parts
 
@@ -91,44 +87,41 @@ Select tùy biến với popover nổi, xây dựng trên Overlay. Nó theo mẫ
 
 ### Quick start
 
-```vue
-<script setup lang="ts">
-import { ref } from "vue";
-import { Select } from "@zealakit/omniselect-vue/select";
+```svelte
+<script lang="ts">
+  import { Select } from "@zealakit/omniselect-svelte/select";
 
-const fruit = ref<string | null>("apple");
+  let fruit = $state<string | null>("apple");
 </script>
 
-<template>
-  <Select.Root v-model="fruit">
-    <Select.Label>Fruit</Select.Label>
-    <Select.Control>
-      <Select.Trigger>
-        <Select.Value placeholder="Pick a fruit" />
-        <Select.Indicator>▾</Select.Indicator>
-      </Select.Trigger>
-      <Select.Clear>×</Select.Clear>
-    </Select.Control>
-    <Select.Popover>
-      <Select.List>
-        <Select.Item value="apple">Apple <Select.ItemIndicator>✓</Select.ItemIndicator></Select.Item>
-        <Select.Item value="banana">Banana</Select.Item>
-      </Select.List>
-    </Select.Popover>
-  </Select.Root>
-</template>
+<Select.Root bind:value={fruit}>
+  <Select.Label>Fruit</Select.Label>
+  <Select.Control>
+    <Select.Trigger>
+      <Select.Value placeholder="Pick a fruit" />
+      <Select.Indicator>▾</Select.Indicator>
+    </Select.Trigger>
+    <Select.Clear>×</Select.Clear>
+  </Select.Control>
+  <Select.Popover>
+    <Select.List>
+      <Select.Item value="apple">Apple <Select.ItemIndicator>✓</Select.ItemIndicator></Select.Item>
+      <Select.Item value="banana">Banana</Select.Item>
+    </Select.List>
+  </Select.Popover>
+</Select.Root>
 ```
 
 ### Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `modelValue` (`v-model`) | `T \| null` | — | Giá trị đã chọn. Được điều khiển khi có giá trị. |
+| `value` (`bind:value`) | `T \| null` | — | Giá trị đã chọn. Được điều khiển khi có giá trị. |
 | `defaultValue` | `T \| null` | `null` | Giá trị ban đầu khi không điều khiển. |
-| `@valueChange` | `(value) => void` | — | Được gọi khi giá trị thay đổi. |
-| `open` (`v-model:open`) | `boolean` | — | Trạng thái mở được điều khiển. |
+| `onValueChange` | `(value: T \| null) => void` | — | Được gọi khi giá trị thay đổi. |
+| `open` (`bind:open`) | `boolean` | — | Trạng thái mở được điều khiển. |
 | `defaultOpen` | `boolean` | `false` | Trạng thái mở ban đầu. |
-| `@openChange` | `(open, reason) => void` | — | Được gọi với trạng thái mới và một lý do: `trigger`, `keyboard`, `select`, `escape`, `tab`, `outside`, `toggle`, `empty` hoặc `imperative`. |
+| `onOpenChange` | `(open, reason) => void` | — | Được gọi với trạng thái mới và một lý do: `trigger`, `keyboard`, `select`, `escape`, `tab`, `outside`, `toggle`, `empty` hoặc `imperative`. |
 | `itemToKey` | `(value: T) => string` | `String` | Ánh xạ giá trị sang key chuỗi ổn định. Mặc định `String`. |
 | `itemToString` | `(value: T) => string` | `String` | Nhãn cho giá trị đã chọn khi item chưa được mount. |
 | `disabled`, `required` | `boolean` | `false` | Chặn việc mở và chọn. |
@@ -140,7 +133,7 @@ const fruit = ref<string | null>("apple");
 | `offset` | `number` | `4` | Khoảng cách giữa anchor và popover, tính bằng pixel. |
 | `matchWidth` | `boolean` | `true` | Đặt `--omniselect-anchor-width` trên popover. |
 | `portal` | `boolean \| Element` | `true` | `true` đưa vào `document.body`, một element thì đưa vào đó, `false` render tại chỗ. |
-| `children` | `VNode[]` | — | Các part. Root không render phần tử nào. |
+| `children` | `Snippet` | — | Các part. Root không render phần tử nào. |
 
 ### Parts
 
@@ -198,8 +191,8 @@ const fruit = ref<string | null>("apple");
 
 Thêm `Select.Input` để biến Select thành combobox có tìm kiếm (mẫu editable combobox với list autocomplete của WAI-ARIA). Input nhận `role="combobox"` và giữ focus; trigger trở thành một nút thường có nhãn từ `triggerLabel`. Các item được lọc khi người dùng gõ.
 
-```vue
-<Select.Root v-model="fruit">
+```svelte
+<Select.Root bind:value={fruit} bind:inputValue={query}>
   <Select.Control>
     <Select.Input placeholder="Search fruit" />
     <Select.Trigger><Select.Indicator>▾</Select.Indicator></Select.Trigger>
@@ -245,7 +238,7 @@ Việc lọc không phân biệt dấu và hoa thường. Các item bị lọc v
 
 Đặt `Select.Input` bên trong `Select.Popover`, phía trên danh sách, để có ô tìm kiếm nằm trong dropdown. Trigger vẫn là một select control thường (placeholder, giá trị hoặc chip). Mở popover sẽ focus vào input, phím mũi tên và Enter hoạt động khi đang gõ, ô tìm kiếm luôn bắt đầu rỗng và được xóa mỗi khi đóng, và việc chọn không làm nó dịch chuyển. Input giữ `role="combobox"` còn trigger giữ nhãn và giá trị của nó, Backspace trong ô không xóa chip, và focus quay về trigger khi đóng. Với combobox inline, nhấn vào bất kỳ chỗ nào trên control (không phải nút hay input) sẽ focus input và mở danh sách. Hãy style control như một container bo tròn duy nhất, dùng `--omniselect-anchor-width` cho độ rộng popover và đặt ô tìm kiếm `position: sticky`; các ví dụ minh họa tất cả điều này.
 
-```vue
+```svelte
 <Select.Root>
   <Select.Control>
     <Select.Trigger>
@@ -267,12 +260,16 @@ Việc lọc không phân biệt dấu và hoa thường. Các item bị lọc v
 
 Đặt `multiple` để chọn một mảng giá trị. Danh sách vẫn mở sau mỗi lần chọn, `Value` nối các nhãn lại, và `Value` cũng cung cấp các item đã chọn để bạn render chip. Đây là mẫu listbox multiselectable của APG: `aria-multiselectable` trên list và `aria-selected` trên từng item.
 
-```vue
-<Select.Root v-model="fruits" multiple name="fruits">
+```svelte
+<Select.Root bind:value={fruits} multiple name="fruits">
   <Select.Control>
     <Select.Trigger>
-      <Select.Value placeholder="Pick fruit" v-slot="{ items, remove }">
-        <span v-for="item in items" :key="item.key" @click="remove(item.value)">{{ item.label }} ×</span>
+      <Select.Value placeholder="Pick fruit">
+        {#snippet children({ items, remove })}
+          {#each items as item (item.key)}
+            <span onclick={() => remove(item.value)}>{item.label} ×</span>
+          {/each}
+        {/snippet}
       </Select.Value>
     </Select.Trigger>
   </Select.Control>
@@ -318,10 +315,12 @@ Với `Select.Input`, mỗi lần chọn sẽ xóa input và giữ danh sách m�
 
 `Select.LoadMore` là phần tử canh cho dữ liệu phân trang. Đặt nó cuối cùng trong `Select.List`; nó gọi `onLoadMore` khi cuộn tới (hoặc khi bàn phím chạm item cuối) trong lúc danh sách mở, `hasMore` là `true` và `isLoading` là `false`. Thư viện không bao giờ tự fetch: bạn tự quản lý request, trạng thái trang và debounce.
 
-```vue
+```svelte
 <Select.List>
-  <Select.Item v-for="item in items" :key="item.id" :value="item.id">{{ item.name }}</Select.Item>
-  <Select.LoadMore :is-loading="isFetching" :has-more="hasNextPage" @load-more="fetchNextPage">
+  {#each items as item (item.id)}
+    <Select.Item value={item.id}>{item.name}</Select.Item>
+  {/each}
+  <Select.LoadMore isLoading={isFetching} hasMore={hasNextPage} onLoadMore={fetchNextPage}>
     Loading…
   </Select.LoadMore>
 </Select.List>
@@ -360,12 +359,12 @@ Request trùng lặp bị chặn khi `isLoading` là `true`. Khi một trang t�
 
 | Export | From |
 | --- | --- |
-| `DismissReason` (type) | `@zealakit/overlay-vue` |
+| `DismissReason` (type) | `@zealakit/overlay-svelte` |
 | `Placement` (type) | `@zealakit/ui-engine/position` |
 
 ## Agent Skill
 
-- [Omniselect Vue](https://github.com/zealakit/omniselect/blob/main/skills/omniselect-vue.md) — quy tắc cài đặt và import cho Vue.
+- [Omniselect Svelte](https://github.com/zealakit/omniselect/blob/main/skills/omniselect-svelte.md) — quy tắc cài đặt và import cho Svelte.
 
 ## License
 

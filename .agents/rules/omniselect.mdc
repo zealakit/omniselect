@@ -25,9 +25,9 @@ alwaysApply: true
   range minimal and remove suppressions that no longer match a finding.
 - Verify with `pnpm check` (build + typecheck + test + lint) and `pnpm format:check` before
   reporting work as done.
-- `examples/` are integration/smoke-test projects only. Product documentation lives only in the
-  root and package READMEs (EN, VI, CN); there is no `docs/` folder and no separate docs app.
-- Load `.agents/skills/omniselect/SKILL.md` before code, test, docs, or release work, and
+- `examples/` are integration/smoke-test projects only. Product documentation lives in
+  `README.md` (symlinked at root `README.md`), `docs/overview/overview.<locale>.md`,
+  `docs/packages/<pkg>/overview.<locale>.md`, `docs/specs/`, and concise `packages/<pkg>/README.md` npm cards (9 locales). Load `.agents/skills/omniselect/SKILL.md` before code, test, docs, or release work, and
   `.agents/skills/readme-system/SKILL.md` before touching any README. Run
   `pnpm readme:check` after README changes.
 - Update the READMEs, `.agents/AGENTS.md`, and `.agents/skills/omniselect/SKILL.md` together when

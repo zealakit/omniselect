@@ -1,10 +1,10 @@
-# @zealakit/omniselect-vanilla
+# @zealakit/omniselect-svelte
 
-[English](https://github.com/zealakit/omniselect/blob/main/packages/vanilla/README.md) | [Tiếng Việt](https://github.com/zealakit/omniselect/blob/main/packages/vanilla/README_VI.md) | [中文](https://github.com/zealakit/omniselect/blob/main/packages/vanilla/README_CN.md)
+[English](https://github.com/zealakit/omniselect/blob/main/docs/packages/svelte/overview.en-US.md) | [Tiếng Việt](https://github.com/zealakit/omniselect/blob/main/docs/packages/svelte/overview.vi-VN.md) | [中文](https://github.com/zealakit/omniselect/blob/main/docs/packages/svelte/overview.zh-CN.md) | [Русский](https://github.com/zealakit/omniselect/blob/main/docs/packages/svelte/overview.ru-RU.md) | [Español](https://github.com/zealakit/omniselect/blob/main/docs/packages/svelte/overview.es-ES.md) | [日本語](https://github.com/zealakit/omniselect/blob/main/docs/packages/svelte/overview.ja-JP.md) | [ລາວ](https://github.com/zealakit/omniselect/blob/main/docs/packages/svelte/overview.lo-LA.md) | [Français](https://github.com/zealakit/omniselect/blob/main/docs/packages/svelte/overview.fr-FR.md) | [Deutsch](https://github.com/zealakit/omniselect/blob/main/docs/packages/svelte/overview.de-DE.md)
 
 ![Zealakit Omniselect cover](https://github.com/zealakit/omniselect/blob/main/assets/images/omniselect-cover.jpg?raw=true)
 
-适用于 原生 JavaScript 和 TypeScript 的 headless Select 与 Combobox。视觉样式由你负责。
+适用于 Svelte 的 headless Select 与 Combobox。视觉样式由你负责。
 
 使用你自己的 CSS 和 `data-*` 状态属性为各部分设置样式。Omniselect 不附带 CSS、图标或动画。
 
@@ -16,10 +16,9 @@
 ## Install
 
 ```bash
-pnpm add @zealakit/omniselect @zealakit/omniselect-vanilla @zealakit/ui-engine
+pnpm add @zealakit/omniselect @zealakit/omniselect-svelte @zealakit/ui-engine
 ```
 
-没有 peer 依赖。
 Peer 依赖：`@zealakit/omniselect` 与 `@zealakit/ui-engine`（以及对应的框架 peer 依赖，如适用）。仅支持 ESM。
 
 ## NativeSelect
@@ -28,55 +27,50 @@ Peer 依赖：`@zealakit/omniselect` 与 `@zealakit/ui-engine`（以及对应的
 
 ### Quick start
 
-```html
-<div id="fruit">
-  <label>Fruit</label>
-  <select name="fruit">
-    <option value="apple" selected>Apple</option>
-    <option value="banana">Banana</option>
-  </select>
-  <span data-part="indicator">▾</span>
-</div>
+```svelte
+<script lang="ts">
+  import { NativeSelect } from "@zealakit/omniselect-svelte/native";
+
+  let fruit = $state("apple");
+</script>
+
+<NativeSelect.Root bind:value={fruit} name="fruit">
+  <NativeSelect.Label>Fruit</NativeSelect.Label>
+  <NativeSelect.Control>
+    <NativeSelect.Option value="apple">Apple</NativeSelect.Option>
+    <NativeSelect.Option value="banana">Banana</NativeSelect.Option>
+  </NativeSelect.Control>
+  <NativeSelect.Indicator>▾</NativeSelect.Indicator>
+</NativeSelect.Root>
 ```
-
-```ts
-import { createNativeSelect } from "@zealakit/omniselect-vanilla/native";
-
-const handle = createNativeSelect(document.getElementById("fruit") as HTMLElement, {
-  onValueChange: (value) => console.log(value),
-});
-
-handle.setValue("banana");
-handle.destroy();
-```
-
-### Markup
-
-| Marker | Element | Purpose |
-| --- | --- | --- |
-| root 元素 | 任意 | 包含 `<select>`，也可以就是 `<select>` 本身。 |
-| `label` | `label` | 通过 `for` 与 select 关联。 |
-| `[data-part="indicator"]` | 任意 | 装饰性插槽，会设置 `aria-hidden`。 |
 
 ### Props
 
-| Option | Type | Default | Description |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `onValueChange` | `(value: string \| string[]) => void` | — | 每次用户更改以及表单重置时调用。 |
+| `value` (`bind:value`) | `T \| null` (`T[]` with `multiple`) | — | 受控值。 |
+| `defaultValue` | same | `null` (`[]`) | 非受控时的初始值。 |
+| `onValueChange` | `(value) => void` | — | 每次用户更改以及表单重置时调用。 |
+| `multiple` | `boolean` | `false` | 选择数组而不是单个值。 |
+| `itemToKey` | `(value: T) => string` | `String` | 将值映射为 `<option value>` 以及提交的表单值。 |
+| `name`, `form`, `required`, `disabled`, `autocomplete` | native | — | 转发给 `<select>`。 |
+| `invalid` | `boolean` | `false` | 从外部将字段标记为无效（例如表单库的错误）：设置 `data-invalid` 和 `aria-invalid`。值改变时不会被清除。 |
+| `children` | `Snippet` | — | 各个 part。Root 不渲染任何元素。 |
 
-`createNativeSelect(root, options)` 返回一个 handle。
+### Parts
 
-| Method | Returns | Description |
+| Part | Element | Notes |
 | --- | --- | --- |
-| `getValue()` | `string \| string[]` | 当前 key；`multiple` 时为 key 数组。 |
-| `setValue(value)` | `void` | 按 key 选择。不会调用 `onValueChange`。 |
-| `setInvalid(invalid)` | `void` | 将字段标记为无效（`data-invalid`、`aria-invalid`）。 |
-| `refresh()` | `void` | 重新读取 `disabled`、`required` 和选择状态。 |
-| `destroy()` | `void` | 移除监听器。 |
+| `Root` | 无 | 持有值、表单属性和选项集合。 |
+| `Label` | `label` | 与 control 关联。 |
+| `Control` | `select` | 唯一可聚焦的元素，其他 props 会被转发。 |
+| `Option` | `option` | `value`, `disabled`, `textValue`. |
+| `OptionGroup` | `optgroup` | `label`、`disabled`；禁用分组会禁用其中的选项。 |
+| `Indicator` | `span` | 装饰性插槽，带 `aria-hidden`。 |
 
 ### Placeholder
 
-给 value 为空的占位 option 加上 `selected`（通常还有 `disabled`），否则浏览器会选中第一个可用的 option。选中时 control 会带有 `data-placeholder`。
+用 value 为 `null` 的 option 表示空状态。它的 key 是 `""`，选中时 control 会带有 `data-placeholder`。
 
 ## Styling hooks
 
@@ -93,65 +87,78 @@ handle.destroy();
 
 ### Quick start
 
-```html
-<div id="fruit">
-  <span data-part="label">Fruit</span>
-  <div data-part="control">
-    <button data-part="trigger"><span data-part="value">Pick a fruit</span></button>
-    <button data-part="clear">×</button>
-  </div>
-  <div data-part="popover">
-    <div data-part="list">
-      <div data-part="item" data-value="apple">Apple <span data-part="item-indicator">✓</span></div>
-      <div data-part="item" data-value="banana">Banana</div>
-    </div>
-  </div>
-</div>
-```
+```svelte
+<script lang="ts">
+  import { Select } from "@zealakit/omniselect-svelte/select";
 
-```ts
-import { createSelect } from "@zealakit/omniselect-vanilla/select";
+  let fruit = $state<string | null>("apple");
+</script>
 
-const select = createSelect(document.getElementById("fruit") as HTMLElement, {
-  defaultValue: "apple",
-  onValueChange: (value) => console.log(value),
-});
-
-select.destroy();
+<Select.Root bind:value={fruit}>
+  <Select.Label>Fruit</Select.Label>
+  <Select.Control>
+    <Select.Trigger>
+      <Select.Value placeholder="Pick a fruit" />
+      <Select.Indicator>▾</Select.Indicator>
+    </Select.Trigger>
+    <Select.Clear>×</Select.Clear>
+  </Select.Control>
+  <Select.Popover>
+    <Select.List>
+      <Select.Item value="apple">Apple <Select.ItemIndicator>✓</Select.ItemIndicator></Select.Item>
+      <Select.Item value="banana">Banana</Select.Item>
+    </Select.List>
+  </Select.Popover>
+</Select.Root>
 ```
 
 ### Props
 
-| Marker | Element | Purpose |
-| --- | --- | --- |
-| `[data-part="trigger"]` | `button` | **必需。** 可聚焦的触发器。 |
-| `[data-part="popover"]` | 任意 | **必需。** 浮动层。 |
-| `[data-part="list"]` | 任意 | **必需。** 位于弹层内。 |
-| `[data-part="item"]` | 任意 | `data-value` 是 key；`data-disabled` 将其禁用。 |
-| `label`、`control`、`value`、`clear`、`indicator`、`group`、`group-label`、`item-indicator`、`empty` | 任意 | 可选 part，通过 `data-part` 查找。 |
-
-| Option | Type | Default | Description |
+| Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `defaultValue` | `string \| null` | `null` | 非受控时的初始值。 |
-| `onValueChange` | `(value: string \| null) => void` | — | 值变化时调用。 |
+| `value` (`bind:value`) | `T \| null` | — | 已选值。已定义时为受控。 |
+| `defaultValue` | `T \| null` | `null` | 非受控时的初始值。 |
+| `onValueChange` | `(value: T \| null) => void` | — | 值变化时调用。 |
+| `open` (`bind:open`) | `boolean` | — | 受控的打开状态。 |
 | `defaultOpen` | `boolean` | `false` | 初始打开状态。 |
 | `onOpenChange` | `(open, reason) => void` | — | 以新状态和原因调用：`trigger`、`keyboard`、`select`、`escape`、`tab`、`outside`、`toggle`、`empty` 或 `imperative`。 |
+| `itemToKey` | `(value: T) => string` | `String` | 将值映射为稳定的字符串 key。默认 `String`。 |
+| `itemToString` | `(value: T) => string` | `String` | 已选值对应选项尚未挂载时使用的标签。 |
 | `disabled`, `required` | `boolean` | `false` | 禁止打开和选择。 |
+| `invalid` | `boolean` | `false` | 从外部将字段标记为无效（例如表单库的错误）：设置 `data-invalid` 和 `aria-invalid`。值改变时不会被清除。 |
 | `closeOnSelect` | `boolean` | `true` | 选择后关闭。 |
 | `allowsEmptyCollection` | `boolean` | `true` | 为 `false` 时，没有内容可显示就不打开弹层。 |
 | `loop` | `boolean` | `false` | 键盘导航在两端循环。 |
-| `placement`, `offset`, `matchWidth` | native | see below | 弹层的首选位置。 |
-| `portal` | `Element \| null` | `document.body` | `true` 传送到 `document.body`，传入元素则传送到该元素，`false` 原地渲染。 |
-| `clearLabel` | `string` | `"Clear selection"` | 清除按钮的可访问名称。 |
+| `placement` | `Placement` | `"bottom-start"` | 弹层的首选位置。 |
+| `offset` | `number` | `4` | 锚点与弹层之间的间距（像素）。 |
+| `matchWidth` | `boolean` | `true` | 在弹层上设置 `--omniselect-anchor-width`。 |
+| `portal` | `boolean \| Element` | `true` | `true` 传送到 `document.body`，传入元素则传送到该元素，`false` 原地渲染。 |
+| `children` | `Snippet` | — | 各个 part。Root 不渲染任何元素。 |
 
-| Method | Returns | Description |
+### Parts
+
+| Part | Element | Notes |
 | --- | --- | --- |
-| `getValue()` | `string \| null` | 已选 key。 |
-| `setValue(value)` | `void` | 按 key 选择。不会调用 `onValueChange`。 |
-| `setInvalid(invalid)` | `void` | 将字段标记为无效（`data-invalid`、`aria-invalid`）。 |
-| `open()`、`close()` | `void` | 改变可见性。 |
-| `refresh()` | `void` | 修改标记后重新读取选项。 |
-| `destroy()` | `void` | 移除监听器和 overlay。 |
+| `Root` | 无 | 持有状态、id 和选项集合。 |
+| `Label` | `span` | 可访问名称，由触发器引用。 |
+| `Control` | `div` | 将触发器和清除按钮组合在一起，弹层锚定于此。 |
+| `Trigger` | `button` | `role="combobox"`；切换弹层并处理键盘。 |
+| `Value` | `span` | 已选标签或占位文本。 |
+| `Clear` | `button` | 重置选择。请放在触发器旁边。 |
+| `Indicator` | `span` | 装饰图标，带 `aria-hidden`。 |
+| `Popover` | `div` | 带翻转和平移的浮动层，可通过 Escape 和外部点击关闭。 |
+| `List` | `div` | `role="listbox"`. |
+| `Group`, `GroupLabel` | `div` | 由其标签命名的 `role="group"`；`disabled` 会向下级联。 |
+| `Item` | `div` | `role="option"`；接受 `value`、`disabled`、`textValue`。 |
+| `ItemIndicator` | `span` | 仅在所属选项被选中时渲染。 |
+| `Empty` | `div` | 没有内容可显示时渲染。 |
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `Popover` `forceMount` | `boolean` | `false` | 关闭时让弹层保留在 DOM 中（隐藏）。 |
+| `Value` `placeholder` | `string` | — | 未选择时显示。 |
+| `Clear` `label` | `string` | `"Clear selection"` | 清除按钮的可访问名称。 |
+| `Item` `value`, `disabled`, `textValue` | `T`, `boolean`, `string` | — | 选项的值；触发器显示其文本。 用于 Value 和 type-ahead 的文本。 |
 
 ### Keyboard
 
@@ -171,12 +178,12 @@ select.destroy();
 
 | Attribute | Where | Purpose |
 | --- | --- | --- |
-| `data-state` | Trigger、Control、Indicator、Popover、List | `open` 或 `closed`。 |
-| `data-placeholder` | Trigger、Value | 尚未选择。 |
+| `data-state` | Trigger, Control, Indicator, Popover, List | `open` 或 `closed`。 |
+| `data-placeholder` | Trigger, Value | 尚未选择。 |
 | `data-highlighted` | Item | 键盘或指针高亮。 |
-| `data-selected`、`data-state` | Item | 已选（`checked`）或未选。 |
+| `data-selected`, `data-state` | Item | 已选（`checked`）或未选。 |
 | `data-disabled` | Root 各 part、Item、Group | 禁用状态。 |
-| `data-side`、`data-align` | Popover | 解析后的位置。 |
+| `data-side`, `data-align` | Popover | 解析后的位置。 |
 | `--omniselect-anchor-width` | Popover | control 的宽度，用于 `matchWidth`。 |
 | `--omniselect-available-height` | Popover | 弹层所在一侧的剩余空间。 |
 
@@ -184,24 +191,33 @@ select.destroy();
 
 添加 `Select.Input` 即可把 Select 变成可搜索的 combobox（WAI-ARIA 带列表自动补全的可编辑 combobox 模式）。输入框拥有 `role="combobox"` 并保持焦点；触发器变为带有 `triggerLabel` 名称的普通按钮。用户输入时会过滤选项。
 
-```html
-<div data-part="control">
-  <input data-part="input" type="text" placeholder="Search fruit" />
-  <button data-part="trigger" type="button">▾</button>
-</div>
+```svelte
+<Select.Root bind:value={fruit} bind:inputValue={query}>
+  <Select.Control>
+    <Select.Input placeholder="Search fruit" />
+    <Select.Trigger><Select.Indicator>▾</Select.Indicator></Select.Trigger>
+    <Select.Clear>×</Select.Clear>
+  </Select.Control>
+  <Select.Popover>
+    <Select.List>
+      <Select.Item value="apple">Apple</Select.Item>
+      <Select.Empty>No results</Select.Empty>
+    </Select.List>
+  </Select.Popover>
+</Select.Root>
 ```
 
 ### Combobox props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `inputValue`、`defaultInputValue` | `string` | `""` | 搜索文本。定义 `inputValue` 时为受控。 |
+| `inputValue`, `defaultInputValue` | `string` | `""` | 搜索文本。定义 `inputValue` 时为受控。 |
 | `onInputChange` | `(text, reason) => void` | — | 原因：`input`、`select`、`clear`、`close` 或 `reset`。 |
 | `filter` | `FilterFn \| false` | contains | 自定义 `(item, query) => boolean`，或 `false` 表示在外部过滤（异步搜索）。 |
-| `openOnFocus`、`openOnInput` | `boolean` | `false`、`true` | 输入框获得焦点时或输入时打开。 |
+| `openOnFocus`, `openOnInput` | `boolean` | `false`, `true` | 输入框获得焦点时或输入时打开。 |
 | `selectionBehavior` | `"replace-input" \| "keep-input" \| "clear-input"` | `"replace-input"` | 选择后输入框显示的内容。 |
 | `restoreOnBlur` | `boolean` | `true` | 输入框失焦时还原已选标签。 |
-| `autoHighlight`、`autoSelectOnTab` | `boolean` | `true`、`false` | 输入时高亮第一个匹配项；按 Tab 时选中高亮项。 |
+| `autoHighlight`, `autoSelectOnTab` | `boolean` | `true`, `false` | 输入时高亮第一个匹配项；按 Tab 时选中高亮项。 |
 | `triggerLabel` | `string` | `"Show options"` | combobox 模式下触发器的可访问名称。 |
 
 ### Combobox keyboard
@@ -222,32 +238,48 @@ select.destroy();
 
 把 `Select.Input` 放在 `Select.Popover` 内、列表上方，即可得到内嵌在下拉层中的搜索框。触发器仍是普通的 select 控件（占位文本、值或 chip）。打开弹层会自动聚焦输入框，输入时方向键和 Enter 都可用，搜索框始终从空开始并在每次关闭时清空，选择也不会让它移位。输入框拥有 `role="combobox"`，触发器保留自己的标签和值，搜索框中按 Backspace 不会删除 chip，关闭时焦点回到触发器。在内联 combobox 中，按下控件上的任意位置（按钮和输入框除外）会聚焦输入框并打开列表。请把控件样式做成一个圆角容器，用 `--omniselect-anchor-width` 设置弹层宽度，并让搜索框 `position: sticky`；示例中展示了这一切。
 
-```html
-<div data-part="control">
-  <button data-part="trigger" type="button"><span data-part="value">Pick a fruit</span></button>
-</div>
-<div data-part="popover">
-  <div class="search"><input data-part="input" type="text" placeholder="Search…" /></div>
-  <div data-part="list">
-    <div data-part="item" data-value="apple">Apple</div>
-    <div data-part="empty">No results</div>
-  </div>
-</div>
+```svelte
+<Select.Root>
+  <Select.Control>
+    <Select.Trigger>
+      <Select.Value placeholder="Pick a fruit" />
+      <Select.Indicator>▾</Select.Indicator>
+    </Select.Trigger>
+  </Select.Control>
+  <Select.Popover>
+    <div class="search"><Select.Input placeholder="Search…" /></div>
+    <Select.List>
+      <Select.Item value="apple">Apple</Select.Item>
+      <Select.Empty>No results</Select.Empty>
+    </Select.List>
+  </Select.Popover>
+</Select.Root>
 ```
 
 ### Multiple selection
 
 设置 `multiple` 即可选择一个值数组。选择后列表保持打开，`Value` 会把标签连接起来，并且还提供已选项以便你渲染 chip。这是 APG 的 multiselectable listbox 模式：列表上有 `aria-multiselectable`，每个选项上有 `aria-selected`。
 
-```ts
-const select = createSelect(root, {
-  multiple: true,
-  name: "fruits",
-  defaultValue: ["apple"],
-  onValueChange: (keys) => console.log(keys),
-});
-
-select.getValue(); // ["apple"]
+```svelte
+<Select.Root bind:value={fruits} multiple name="fruits">
+  <Select.Control>
+    <Select.Trigger>
+      <Select.Value placeholder="Pick fruit">
+        {#snippet children({ items, remove })}
+          {#each items as item (item.key)}
+            <span onclick={() => remove(item.value)}>{item.label} ×</span>
+          {/each}
+        {/snippet}
+      </Select.Value>
+    </Select.Trigger>
+  </Select.Control>
+  <Select.Popover>
+    <Select.List>
+      <Select.Item value="apple">Apple</Select.Item>
+      <Select.Item value="banana">Banana</Select.Item>
+    </Select.List>
+  </Select.Popover>
+</Select.Root>
 ```
 
 ### Multiple props
@@ -256,7 +288,7 @@ select.getValue(); // ["apple"]
 | --- | --- | --- | --- |
 | `multiple` | `boolean` | `false` | 选择值数组；`closeOnSelect` 默认为 `false`。 |
 | `maxSelected` | `number` | — | 选满该数量后禁用其余选项。 |
-| `announce`、`messages` | `boolean`、`{ added, removed }` | `true` | 通过礼貌的 live region 播报添加和移除；可覆盖文本用于 i18n。 |
+| `announce`, `messages` | `boolean`, `{ added, removed }` | `true` | 通过礼貌的 live region 播报添加和移除；可覆盖文本用于 i18n。 |
 
 ### Multiple keyboard
 
@@ -273,7 +305,7 @@ select.getValue(); // ["apple"]
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `name`、`form` | `string` | — | 字段名称以及所属 `<form>` 的 id。 |
+| `name`, `form` | `string` | — | 字段名称以及所属 `<form>` 的 id。 |
 | `required` | `boolean` | `false` | 未选择时阻止表单提交；触发器会获得 `data-invalid` 和焦点。 |
 | `value` in FormData | keys | — | 每个值以其 `itemToKey` 字符串提交。 |
 
@@ -283,26 +315,26 @@ select.getValue(); // ["apple"]
 
 `Select.LoadMore` 是分页数据的哨兵元素。请把它放在 `Select.List` 的最后；当列表打开、`hasMore` 为 `true` 且 `isLoading` 为 `false` 时，它滚动进入视野（或键盘到达最后一项）就会调用 `onLoadMore`。库本身从不发起请求：请求、分页状态和防抖都由你负责。
 
-```ts
-const select = createSelect(root, {
-  onLoadMore: () => {
-    select.setLoadMore({ isLoading: true });
-    fetchPage().then((rows) => {
-      appendItems(rows);
-      select.setLoadMore({ isLoading: false, hasMore: rows.length > 0 });
-    });
-  },
-});
-
-select.setLoadMore({ hasMore: true });
+```svelte
+<Select.List>
+  {#each items as item (item.id)}
+    <Select.Item value={item.id}>{item.name}</Select.Item>
+  {/each}
+  <Select.LoadMore isLoading={isFetching} hasMore={hasNextPage} onLoadMore={fetchNextPage}>
+    Loading…
+  </Select.LoadMore>
+</Select.List>
 ```
 
 ### LoadMore props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `onLoadMore` | `() => void` | — | 获取下一页。需要在列表末尾放置 `[data-part="load-more"]` 哨兵元素。 |
-| `setLoadMore({ isLoading, hasMore })` | `(state) => void` | — | 报告页面状态；加载期间阻止重复请求。 |
+| `isLoading` | `boolean` | **required** | 正在获取一页数据。 |
+| `hasMore` | `boolean` | **required** | 还有更多页。 |
+| `onLoadMore` | `() => void` | **required** | 获取下一页。 |
+| `rootMargin` | `string` | `"0px 0px 64px 0px"` | 围绕滚动容器的预取距离。 |
+| `...div props` | — | — | 转发给哨兵元素，它带有 `aria-hidden`。 |
 
 ### Async hooks
 
@@ -320,7 +352,6 @@ select.setLoadMore({ hasMore: true });
 - `Popover` 会以 `data-state="closed"` 保持挂载，直到 CSS 退出动画结束，因此请直接用 CSS 做动画。
 - Escape 和外部点击会经过 Overlay 共享的层栈。位于 Overlay `Dialog` 内的 Select 会在 Escape 时先关闭。在模态 Dialog 内，请设置 `portal={false}`（或传送到对话框内容中），因为模态对话框会把 body 的其他子元素标记为 inert。
 - `Clear` 和 `Indicator` 不能放在 `Trigger` 内，`Item`、`Group` 和 `Empty` 必须放在 `List` 内；开发构建在违反时会给出警告。
-- 值是字符串。选项写在标记中，修改后用 `refresh()` 重新读取；弹层在关闭时立即隐藏，因此没有退出动画。
 
 ## Status
 
@@ -328,12 +359,12 @@ select.setLoadMore({ hasMore: true });
 
 | Export | From |
 | --- | --- |
-| `DismissReason` (type) | `@zealakit/overlay-vanilla` |
+| `DismissReason` (type) | `@zealakit/overlay-svelte` |
 | `Placement` (type) | `@zealakit/ui-engine/position` |
 
 ## Agent Skill
 
-- [Omniselect Vanilla](https://github.com/zealakit/omniselect/blob/main/skills/omniselect-vanilla.md) — Vanilla 的安装与导入规则。
+- [Omniselect Svelte](https://github.com/zealakit/omniselect/blob/main/skills/omniselect-svelte.md) — Svelte 的安装与导入规则。
 
 ## License
 

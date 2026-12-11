@@ -84,10 +84,10 @@ for (const adapter of adapters) {
   }
 }
 
-console.log("adapter  entry   gzip      budget    status");
+console.log("adapter  entry   gzip (kB)  budget (kB)  status");
 for (const r of rows) {
   console.log(
-    `${r.adapter.padEnd(8)} ${r.entry.padEnd(7)} ${`${(r.gzip / 1024).toFixed(2)} kB`.padEnd(9)} ${`${(r.budget / 1024).toFixed(0)} kB`.padEnd(9)} ${r.status}`,
+    `${r.adapter.padEnd(8)} ${r.entry.padEnd(7)} ${`${(r.gzip / 1024).toFixed(2)} kB`.padEnd(10)} ${`${(r.budget / 1024).toFixed(0)} kB`.padEnd(12)} ${r.status}`,
   );
 }
 if (failed) {
