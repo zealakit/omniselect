@@ -76,7 +76,7 @@ pnpm monitor      # dependency dashboard at http://127.0.0.1:4177
   component package (X36), never import
   `@floating-ui/*`, never deep-import the engine's `dist`. The listbox keeps its own ARIA and
   owns its portal.
-- **Engine dependency:** `@zealakit/ui-engine` is a **peer** (`^1.0.0-beta.2`); it is never a runtime
+- **Engine dependency:** `@zealakit/ui-engine` is a **peer** (`^1.0.0-beta.3`); it is never a runtime
   dependency and is never bundled. `DismissReason` is a deprecated alias of omniselect's own
   `SelectDismissReason`.
 - **Tests:** new behavior needs focused tests in the owning package (`packages/*/tests/`);
