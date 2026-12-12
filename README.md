@@ -6,7 +6,7 @@
 
 Headless Select and Combobox primitives for building selection UIs in Vanilla TypeScript, React, Vue, and Svelte.
 
-Status: **`1.0.0-beta.4` — beta release.**
+Status: **`1.0.0-beta.5` — beta release.**
 
 > **Note**
 > Omniselect is a focused, headless set of primitives for Select and Combobox, built on `@zealakit/ui-engine`. It ships no CSS and renders no styled markup, so you keep full control of the visuals. Virtualization, creatable options, and built-in tag components are not implemented.

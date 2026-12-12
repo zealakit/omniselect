@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { toReactProps } from "../dist/index.js";
+import {
+  CONTRACT_VERSION,
+  PRIMITIVE_CONTRACT,
+  REACT_PROP_NAMES,
+  toReactProps,
+} from "../dist/index.js";
 
 test("toReactProps maps known HTML attribute aliases and preserves other keys", () => {
   assert.deepEqual(
@@ -32,4 +37,31 @@ test("toReactProps ignores Object.prototype keys when looking up aliases", () =>
   assert.equal(Object.hasOwn(result, "valueOf"), true);
   assert.equal(result.valueOf, "custom-value-of");
   assert.deepEqual(Object.keys(result), ["toString", "constructor", "valueOf"]);
+});
+
+test("toReactProps maps autocomplete/spellcheck, prefers canonical camelCase, and handles __proto__", () => {
+  assert.equal(CONTRACT_VERSION, "1.0.0");
+  assert.equal(PRIMITIVE_CONTRACT.version, CONTRACT_VERSION);
+  assert.equal(PRIMITIVE_CONTRACT.reactPropNames, REACT_PROP_NAMES);
+
+  const inputProps = toReactProps({
+    autocomplete: "off",
+    spellcheck: "false",
+    tabIndex: 0,
+    tabindex: -1,
+  });
+  assert.deepEqual(inputProps, {
+    autoComplete: "off",
+    spellCheck: "false",
+    tabIndex: 0,
+  });
+
+  const withProto = JSON.parse('{"__proto__":{"polluted":true},"id":"x"}') as Record<
+    string,
+    unknown
+  >;
+  const safe = toReactProps(withProto);
+  assert.equal(Object.hasOwn(safe, "__proto__"), true);
+  assert.equal((safe as Record<string, unknown>).polluted, undefined);
+  assert.equal(safe.id, "x");
 });

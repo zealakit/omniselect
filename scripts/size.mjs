@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Bundle-size budgets (gzip, minified) for every adapter entry. Framework runtimes and
-// The engine is a peer (X4) and is external, as it is in a release tarball; the
-// private core is bundled. Also checks that `/native` carries no floating code.
+// Bundle-size budgets (gzip, minified) for every adapter entry. Framework runtimes,
+// `@zealakit/omniselect`, and `@zealakit/ui-engine` are external peers (X4).
+// Also checks that `/native` carries no floating/overlay code.
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
