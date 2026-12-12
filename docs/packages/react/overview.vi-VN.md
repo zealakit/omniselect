@@ -1,10 +1,10 @@
-# @zealakit/omniselect-svelte
+# @zealakit/omniselect-react
 
-[English](https://github.com/zealakit/omniselect/blob/main/packages/svelte/README.md) | [Tiếng Việt](https://github.com/zealakit/omniselect/blob/main/packages/svelte/README_VI.md) | [中文](https://github.com/zealakit/omniselect/blob/main/packages/svelte/README_CN.md)
+[English](https://github.com/zealakit/omniselect/blob/main/docs/packages/react/overview.en-US.md) | [Tiếng Việt](https://github.com/zealakit/omniselect/blob/main/docs/packages/react/overview.vi-VN.md) | [中文](https://github.com/zealakit/omniselect/blob/main/docs/packages/react/overview.zh-CN.md) | [Русский](https://github.com/zealakit/omniselect/blob/main/docs/packages/react/overview.ru-RU.md) | [Español](https://github.com/zealakit/omniselect/blob/main/docs/packages/react/overview.es-ES.md) | [日本語](https://github.com/zealakit/omniselect/blob/main/docs/packages/react/overview.ja-JP.md) | [ລາວ](https://github.com/zealakit/omniselect/blob/main/docs/packages/react/overview.lo-LA.md) | [Français](https://github.com/zealakit/omniselect/blob/main/docs/packages/react/overview.fr-FR.md) | [Deutsch](https://github.com/zealakit/omniselect/blob/main/docs/packages/react/overview.de-DE.md)
 
 ![Zealakit Omniselect cover](https://github.com/zealakit/omniselect/blob/main/assets/images/omniselect-cover.jpg?raw=true)
 
-Select và Combobox headless cho Svelte. Bạn tự quyết định style hiển thị.
+Select và Combobox headless cho React. Bạn tự quyết định style hiển thị.
 
 Style các phần bằng CSS của bạn và các thuộc tính trạng thái `data-*`. Omniselect không kèm CSS, icon hay animation.
 
@@ -16,10 +16,9 @@ Style các phần bằng CSS của bạn và các thuộc tính trạng thái `d
 ## Install
 
 ```bash
-pnpm add @zealakit/omniselect @zealakit/omniselect-svelte @zealakit/ui-engine
+pnpm add @zealakit/omniselect @zealakit/omniselect-react @zealakit/ui-engine
 ```
 
-Peer dependency: `svelte` `^5.0.0`. Ứng dụng đã có sẵn.
 Peer dependency: `@zealakit/omniselect` và `@zealakit/ui-engine` (cùng peer của framework nếu có). Chỉ hỗ trợ ESM.
 
 ## NativeSelect
@@ -28,35 +27,35 @@ Peer dependency: `@zealakit/omniselect` và `@zealakit/ui-engine` (cùng peer c�
 
 ### Quick start
 
-```svelte
-<script lang="ts">
-  import { NativeSelect } from "@zealakit/omniselect-svelte/native";
+```tsx
+import { NativeSelect } from "@zealakit/omniselect-react/native";
 
-  let fruit = $state("apple");
-</script>
-
-<NativeSelect.Root bind:value={fruit} name="fruit">
-  <NativeSelect.Label>Fruit</NativeSelect.Label>
-  <NativeSelect.Control>
-    <NativeSelect.Option value="apple">Apple</NativeSelect.Option>
-    <NativeSelect.Option value="banana">Banana</NativeSelect.Option>
-  </NativeSelect.Control>
-  <NativeSelect.Indicator>▾</NativeSelect.Indicator>
-</NativeSelect.Root>
+export function FruitSelect() {
+  return (
+    <NativeSelect.Root defaultValue="apple" name="fruit" onValueChange={(value) => console.log(value)}>
+      <NativeSelect.Label>Fruit</NativeSelect.Label>
+      <NativeSelect.Control>
+        <NativeSelect.Option value="apple">Apple</NativeSelect.Option>
+        <NativeSelect.Option value="banana">Banana</NativeSelect.Option>
+      </NativeSelect.Control>
+      <NativeSelect.Indicator>▾</NativeSelect.Indicator>
+    </NativeSelect.Root>
+  );
+}
 ```
 
 ### Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `value` (`bind:value`) | `T \| null` (`T[]` with `multiple`) | — | Giá trị được điều khiển. |
+| `value` | `T \| null` (`T[]` with `multiple`) | — | Giá trị được điều khiển. |
 | `defaultValue` | same | `null` (`[]`) | Giá trị ban đầu khi không điều khiển. |
 | `onValueChange` | `(value) => void` | — | Được gọi ở mỗi thay đổi của người dùng và khi reset form. |
 | `multiple` | `boolean` | `false` | Chọn một mảng thay vì một giá trị. |
 | `itemToKey` | `(value: T) => string` | `String` | Ánh xạ giá trị sang `<option value>` và giá trị form được gửi đi. |
-| `name`, `form`, `required`, `disabled`, `autocomplete` | native | — | Được chuyển tiếp tới `<select>`. |
+| `name`, `form`, `required`, `disabled`, `autoComplete` | native | — | Được chuyển tiếp tới `<select>`. |
 | `invalid` | `boolean` | `false` | Đánh dấu trường không hợp lệ từ bên ngoài, ví dụ lỗi từ thư viện form: đặt `data-invalid` và `aria-invalid`. Không bị xóa khi giá trị thay đổi. |
-| `children` | `Snippet` | — | Các part. Root không render phần tử nào. |
+| `children` | `ReactNode` | — | Các part. Root không render phần tử nào. |
 
 ### Parts
 
@@ -88,39 +87,41 @@ Select tùy biến với popover nổi, xây dựng trên Overlay. Nó theo mẫ
 
 ### Quick start
 
-```svelte
-<script lang="ts">
-  import { Select } from "@zealakit/omniselect-svelte/select";
+```tsx
+import { Select } from "@zealakit/omniselect-react/select";
 
-  let fruit = $state<string | null>("apple");
-</script>
-
-<Select.Root bind:value={fruit}>
-  <Select.Label>Fruit</Select.Label>
-  <Select.Control>
-    <Select.Trigger>
-      <Select.Value placeholder="Pick a fruit" />
-      <Select.Indicator>▾</Select.Indicator>
-    </Select.Trigger>
-    <Select.Clear>×</Select.Clear>
-  </Select.Control>
-  <Select.Popover>
-    <Select.List>
-      <Select.Item value="apple">Apple <Select.ItemIndicator>✓</Select.ItemIndicator></Select.Item>
-      <Select.Item value="banana">Banana</Select.Item>
-    </Select.List>
-  </Select.Popover>
-</Select.Root>
+export function FruitSelect() {
+  return (
+    <Select.Root defaultValue="apple" onValueChange={(value) => console.log(value)}>
+      <Select.Label>Fruit</Select.Label>
+      <Select.Control>
+        <Select.Trigger>
+          <Select.Value placeholder="Pick a fruit" />
+          <Select.Indicator>▾</Select.Indicator>
+        </Select.Trigger>
+        <Select.Clear>×</Select.Clear>
+      </Select.Control>
+      <Select.Popover>
+        <Select.List>
+          <Select.Item value="apple">
+            Apple <Select.ItemIndicator>✓</Select.ItemIndicator>
+          </Select.Item>
+          <Select.Item value="banana">Banana</Select.Item>
+        </Select.List>
+      </Select.Popover>
+    </Select.Root>
+  );
+}
 ```
 
 ### Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `value` (`bind:value`) | `T \| null` | — | Giá trị đã chọn. Được điều khiển khi có giá trị. |
+| `value` | `T \| null` | — | Giá trị đã chọn. Được điều khiển khi có giá trị. |
 | `defaultValue` | `T \| null` | `null` | Giá trị ban đầu khi không điều khiển. |
 | `onValueChange` | `(value: T \| null) => void` | — | Được gọi khi giá trị thay đổi. |
-| `open` (`bind:open`) | `boolean` | — | Trạng thái mở được điều khiển. |
+| `open` | `boolean` | — | Trạng thái mở được điều khiển. |
 | `defaultOpen` | `boolean` | `false` | Trạng thái mở ban đầu. |
 | `onOpenChange` | `(open, reason) => void` | — | Được gọi với trạng thái mới và một lý do: `trigger`, `keyboard`, `select`, `escape`, `tab`, `outside`, `toggle`, `empty` hoặc `imperative`. |
 | `itemToKey` | `(value: T) => string` | `String` | Ánh xạ giá trị sang key chuỗi ổn định. Mặc định `String`. |
@@ -134,7 +135,7 @@ Select tùy biến với popover nổi, xây dựng trên Overlay. Nó theo mẫ
 | `offset` | `number` | `4` | Khoảng cách giữa anchor và popover, tính bằng pixel. |
 | `matchWidth` | `boolean` | `true` | Đặt `--omniselect-anchor-width` trên popover. |
 | `portal` | `boolean \| Element` | `true` | `true` đưa vào `document.body`, một element thì đưa vào đó, `false` render tại chỗ. |
-| `children` | `Snippet` | — | Các part. Root không render phần tử nào. |
+| `children` | `ReactNode` | — | Các part. Root không render phần tử nào. |
 
 ### Parts
 
@@ -192,16 +193,19 @@ Select tùy biến với popover nổi, xây dựng trên Overlay. Nó theo mẫ
 
 Thêm `Select.Input` để biến Select thành combobox có tìm kiếm (mẫu editable combobox với list autocomplete của WAI-ARIA). Input nhận `role="combobox"` và giữ focus; trigger trở thành một nút thường có nhãn từ `triggerLabel`. Các item được lọc khi người dùng gõ.
 
-```svelte
-<Select.Root bind:value={fruit} bind:inputValue={query}>
+```tsx
+<Select.Root>
   <Select.Control>
     <Select.Input placeholder="Search fruit" />
-    <Select.Trigger><Select.Indicator>▾</Select.Indicator></Select.Trigger>
+    <Select.Trigger>
+      <Select.Indicator>▾</Select.Indicator>
+    </Select.Trigger>
     <Select.Clear>×</Select.Clear>
   </Select.Control>
   <Select.Popover>
     <Select.List>
       <Select.Item value="apple">Apple</Select.Item>
+      <Select.Item value="banana">Banana</Select.Item>
       <Select.Empty>No results</Select.Empty>
     </Select.List>
   </Select.Popover>
@@ -239,7 +243,7 @@ Việc lọc không phân biệt dấu và hoa thường. Các item bị lọc v
 
 Đặt `Select.Input` bên trong `Select.Popover`, phía trên danh sách, để có ô tìm kiếm nằm trong dropdown. Trigger vẫn là một select control thường (placeholder, giá trị hoặc chip). Mở popover sẽ focus vào input, phím mũi tên và Enter hoạt động khi đang gõ, ô tìm kiếm luôn bắt đầu rỗng và được xóa mỗi khi đóng, và việc chọn không làm nó dịch chuyển. Input giữ `role="combobox"` còn trigger giữ nhãn và giá trị của nó, Backspace trong ô không xóa chip, và focus quay về trigger khi đóng. Với combobox inline, nhấn vào bất kỳ chỗ nào trên control (không phải nút hay input) sẽ focus input và mở danh sách. Hãy style control như một container bo tròn duy nhất, dùng `--omniselect-anchor-width` cho độ rộng popover và đặt ô tìm kiếm `position: sticky`; các ví dụ minh họa tất cả điều này.
 
-```svelte
+```tsx
 <Select.Root>
   <Select.Control>
     <Select.Trigger>
@@ -248,7 +252,9 @@ Việc lọc không phân biệt dấu và hoa thường. Các item bị lọc v
     </Select.Trigger>
   </Select.Control>
   <Select.Popover>
-    <div class="search"><Select.Input placeholder="Search…" /></div>
+    <div className="search">
+      <Select.Input placeholder="Search…" />
+    </div>
     <Select.List>
       <Select.Item value="apple">Apple</Select.Item>
       <Select.Empty>No results</Select.Empty>
@@ -261,16 +267,18 @@ Việc lọc không phân biệt dấu và hoa thường. Các item bị lọc v
 
 Đặt `multiple` để chọn một mảng giá trị. Danh sách vẫn mở sau mỗi lần chọn, `Value` nối các nhãn lại, và `Value` cũng cung cấp các item đã chọn để bạn render chip. Đây là mẫu listbox multiselectable của APG: `aria-multiselectable` trên list và `aria-selected` trên từng item.
 
-```svelte
-<Select.Root bind:value={fruits} multiple name="fruits">
+```tsx
+<Select.Root multiple name="fruits" defaultValue={["apple"]}>
   <Select.Control>
     <Select.Trigger>
       <Select.Value placeholder="Pick fruit">
-        {#snippet children({ items, remove })}
-          {#each items as item (item.key)}
-            <span onclick={() => remove(item.value)}>{item.label} ×</span>
-          {/each}
-        {/snippet}
+        {({ items, remove }) =>
+          items.map((item) => (
+            <span key={item.key} onClick={() => remove(item.value)}>
+              {item.label} ×
+            </span>
+          ))
+        }
       </Select.Value>
     </Select.Trigger>
   </Select.Control>
@@ -316,11 +324,11 @@ Với `Select.Input`, mỗi lần chọn sẽ xóa input và giữ danh sách m�
 
 `Select.LoadMore` là phần tử canh cho dữ liệu phân trang. Đặt nó cuối cùng trong `Select.List`; nó gọi `onLoadMore` khi cuộn tới (hoặc khi bàn phím chạm item cuối) trong lúc danh sách mở, `hasMore` là `true` và `isLoading` là `false`. Thư viện không bao giờ tự fetch: bạn tự quản lý request, trạng thái trang và debounce.
 
-```svelte
+```tsx
 <Select.List>
-  {#each items as item (item.id)}
-    <Select.Item value={item.id}>{item.name}</Select.Item>
-  {/each}
+  {items.map((item) => (
+    <Select.Item key={item.id} value={item.id}>{item.name}</Select.Item>
+  ))}
   <Select.LoadMore isLoading={isFetching} hasMore={hasNextPage} onLoadMore={fetchNextPage}>
     Loading…
   </Select.LoadMore>
@@ -360,12 +368,19 @@ Request trùng lặp bị chặn khi `isLoading` là `true`. Khi một trang t�
 
 | Export | From |
 | --- | --- |
-| `DismissReason` (type) | `@zealakit/overlay-svelte` |
+| `AnimationConfig` (type) | `@zealakit/overlay-react` |
+| `AnimationDirection` (type) | `@zealakit/overlay-react` |
+| `AnimationDirectionSetting` (type) | `@zealakit/overlay-react` |
+| `AnimationEasing` (type) | `@zealakit/overlay-react` |
+| `AnimationSetting` (type) | `@zealakit/overlay-react` |
+| `CustomAnimationClasses` (type) | `@zealakit/overlay-react` |
+| `DismissReason` (type) | `@zealakit/overlay-react` |
 | `Placement` (type) | `@zealakit/ui-engine/position` |
+| `ResolvedAnimationConfig` (type) | `@zealakit/overlay-react` |
 
 ## Agent Skill
 
-- [Omniselect Svelte](https://github.com/zealakit/omniselect/blob/main/skills/omniselect-svelte.md) — quy tắc cài đặt và import cho Svelte.
+- [Omniselect React](https://github.com/zealakit/omniselect/blob/main/skills/omniselect-react.md) — quy tắc cài đặt và import cho React.
 
 ## License
 

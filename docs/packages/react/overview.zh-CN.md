@@ -1,6 +1,6 @@
 # @zealakit/omniselect-react
 
-[English](https://github.com/zealakit/omniselect/blob/main/packages/react/README.md) | [Tiếng Việt](https://github.com/zealakit/omniselect/blob/main/packages/react/README_VI.md) | [中文](https://github.com/zealakit/omniselect/blob/main/packages/react/README_CN.md)
+[English](https://github.com/zealakit/omniselect/blob/main/docs/packages/react/overview.en-US.md) | [Tiếng Việt](https://github.com/zealakit/omniselect/blob/main/docs/packages/react/overview.vi-VN.md) | [中文](https://github.com/zealakit/omniselect/blob/main/docs/packages/react/overview.zh-CN.md) | [Русский](https://github.com/zealakit/omniselect/blob/main/docs/packages/react/overview.ru-RU.md) | [Español](https://github.com/zealakit/omniselect/blob/main/docs/packages/react/overview.es-ES.md) | [日本語](https://github.com/zealakit/omniselect/blob/main/docs/packages/react/overview.ja-JP.md) | [ລາວ](https://github.com/zealakit/omniselect/blob/main/docs/packages/react/overview.lo-LA.md) | [Français](https://github.com/zealakit/omniselect/blob/main/docs/packages/react/overview.fr-FR.md) | [Deutsch](https://github.com/zealakit/omniselect/blob/main/docs/packages/react/overview.de-DE.md)
 
 ![Zealakit Omniselect cover](https://github.com/zealakit/omniselect/blob/main/assets/images/omniselect-cover.jpg?raw=true)
 
@@ -19,7 +19,6 @@
 pnpm add @zealakit/omniselect @zealakit/omniselect-react @zealakit/ui-engine
 ```
 
-Peer 依赖：`react` 和 `react-dom` `^18.0.0 || ^19.0.0`。应用已提供它们。
 Peer 依赖：`@zealakit/omniselect` 与 `@zealakit/ui-engine`（以及对应的框架 peer 依赖，如适用）。仅支持 ESM。
 
 ## NativeSelect
@@ -65,7 +64,7 @@ export function FruitSelect() {
 | `Root` | 无 | 持有值、表单属性和选项集合。 |
 | `Label` | `label` | 与 control 关联。 |
 | `Control` | `select` | 唯一可聚焦的元素，其他 props 会被转发。 |
-| `Option` | `option` | `value`、`disabled`、`textValue`。 |
+| `Option` | `option` | `value`, `disabled`, `textValue`. |
 | `OptionGroup` | `optgroup` | `label`、`disabled`；禁用分组会禁用其中的选项。 |
 | `Indicator` | `span` | 装饰性插槽，带 `aria-hidden`。 |
 
@@ -150,8 +149,8 @@ export function FruitSelect() {
 | `Clear` | `button` | 重置选择。请放在触发器旁边。 |
 | `Indicator` | `span` | 装饰图标，带 `aria-hidden`。 |
 | `Popover` | `div` | 带翻转和平移的浮动层，可通过 Escape 和外部点击关闭。 |
-| `List` | `div` | `role="listbox"`。 |
-| `Group`、`GroupLabel` | `div` | 由其标签命名的 `role="group"`；`disabled` 会向下级联。 |
+| `List` | `div` | `role="listbox"`. |
+| `Group`, `GroupLabel` | `div` | 由其标签命名的 `role="group"`；`disabled` 会向下级联。 |
 | `Item` | `div` | `role="option"`；接受 `value`、`disabled`、`textValue`。 |
 | `ItemIndicator` | `span` | 仅在所属选项被选中时渲染。 |
 | `Empty` | `div` | 没有内容可显示时渲染。 |
@@ -184,9 +183,9 @@ export function FruitSelect() {
 | `data-state` | Trigger、Control、Indicator、Popover、List | `open` 或 `closed`。 |
 | `data-placeholder` | Trigger、Value | 尚未选择。 |
 | `data-highlighted` | Item | 键盘或指针高亮。 |
-| `data-selected`、`data-state` | Item | 已选（`checked`）或未选。 |
+| `data-selected`, `data-state` | Item | 已选（`checked`）或未选。 |
 | `data-disabled` | Root 各 part、Item、Group | 禁用状态。 |
-| `data-side`、`data-align` | Popover | 解析后的位置。 |
+| `data-side`, `data-align` | Popover | 解析后的位置。 |
 | `--omniselect-anchor-width` | Popover | control 的宽度，用于 `matchWidth`。 |
 | `--omniselect-available-height` | Popover | 弹层所在一侧的剩余空间。 |
 
@@ -217,13 +216,13 @@ export function FruitSelect() {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `inputValue`、`defaultInputValue` | `string` | `""` | 搜索文本。定义 `inputValue` 时为受控。 |
+| `inputValue`, `defaultInputValue` | `string` | `""` | 搜索文本。定义 `inputValue` 时为受控。 |
 | `onInputChange` | `(text, reason) => void` | — | 原因：`input`、`select`、`clear`、`close` 或 `reset`。 |
 | `filter` | `FilterFn \| false` | contains | 自定义 `(item, query) => boolean`，或 `false` 表示在外部过滤（异步搜索）。 |
-| `openOnFocus`、`openOnInput` | `boolean` | `false`、`true` | 输入框获得焦点时或输入时打开。 |
+| `openOnFocus`, `openOnInput` | `boolean` | `false`, `true` | 输入框获得焦点时或输入时打开。 |
 | `selectionBehavior` | `"replace-input" \| "keep-input" \| "clear-input"` | `"replace-input"` | 选择后输入框显示的内容。 |
 | `restoreOnBlur` | `boolean` | `true` | 输入框失焦时还原已选标签。 |
-| `autoHighlight`、`autoSelectOnTab` | `boolean` | `true`、`false` | 输入时高亮第一个匹配项；按 Tab 时选中高亮项。 |
+| `autoHighlight`, `autoSelectOnTab` | `boolean` | `true`, `false` | 输入时高亮第一个匹配项；按 Tab 时选中高亮项。 |
 | `triggerLabel` | `string` | `"Show options"` | combobox 模式下触发器的可访问名称。 |
 
 ### Combobox keyboard
@@ -298,7 +297,7 @@ export function FruitSelect() {
 | --- | --- | --- | --- |
 | `multiple` | `boolean` | `false` | 选择值数组；`closeOnSelect` 默认为 `false`。 |
 | `maxSelected` | `number` | — | 选满该数量后禁用其余选项。 |
-| `announce`、`messages` | `boolean`、`{ added, removed }` | `true` | 通过礼貌的 live region 播报添加和移除；可覆盖文本用于 i18n。 |
+| `announce`, `messages` | `boolean`, `{ added, removed }` | `true` | 通过礼貌的 live region 播报添加和移除；可覆盖文本用于 i18n。 |
 
 ### Multiple keyboard
 
@@ -315,7 +314,7 @@ export function FruitSelect() {
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `name`、`form` | `string` | — | 字段名称以及所属 `<form>` 的 id。 |
+| `name`, `form` | `string` | — | 字段名称以及所属 `<form>` 的 id。 |
 | `required` | `boolean` | `false` | 未选择时阻止表单提交；触发器会获得 `data-invalid` 和焦点。 |
 | `value` in FormData | keys | — | 每个值以其 `itemToKey` 字符串提交。 |
 

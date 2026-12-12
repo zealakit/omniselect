@@ -1,6 +1,6 @@
 {
   "name": "@zealakit/omniselect-vanilla-example",
-  "version": "1.0.0-beta.4",
+  "version": "1.0.0-beta.5",
   "private": true,
   "description": "Omniselect integration demos and smoke test.",
   "type": "module",
@@ -13,7 +13,7 @@
   "dependencies": {
     "@zealakit/omniselect": "workspace:^",
     "@zealakit/omniselect-vanilla": "workspace:*",
-    "@zealakit/ui-engine": "^1.0.0-beta.2",
+    "@zealakit/ui-engine": "^1.0.0-beta.3",
     "zod": "^4.6.7"
   },
   "devDependencies": {

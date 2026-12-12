@@ -27,9 +27,9 @@ them when porting. Rules later reference the keys, not the literal values.
 | Project name | `Zealakit Omniselect` | Root H1, cover alt text |
 | Org / repo | `zealakit/omniselect` | Absolute links |
 | Absolute base | `https://github.com/zealakit/omniselect/blob/main` | Every cross-link |
-| Cover image | `<base>/assets/images/omniselect-cover.svg?raw=true` | Root + unit READMEs |
+| Cover image | `<base>/assets/images/omniselect-cover.jpg?raw=true` | Root + unit docs |
 | License line | `MIT © Zealakit` | Last section |
-| Languages | EN `README.md`, VI `README_VI.md`, CN `README_CN.md` | Switcher, parity |
+| Languages | 9 locales (`en-US`, `vi-VN`, `zh-CN`, `ru-RU`, `es-ES`, `ja-JP`, `lo-LA`, `fr-FR`, `de-DE`) | Switcher, parity |
 | Units | root + `packages/{core,vanilla,react,vue,svelte}` | File set, checker |
 | Layouts | core/vanilla → kernel; react/vue/svelte → component | Section 3 |
 | Package READMEs excluded | `examples/`, `monitor/` | File structure |
@@ -41,7 +41,7 @@ them when porting. Rules later reference the keys, not the literal values.
 Canonical `> **Note**` for this repo (same text in every README of one language):
 
 > **Note**
-> Omniselect is a focused, headless set of primitives for Select and Combobox, built on Zealakit Overlay. It ships no CSS and renders no styled markup, so you keep full control of the visuals. Virtualization, creatable options, and built-in tag components are not implemented.
+> Omniselect is a focused, headless set of primitives for Select and Combobox, built on `@zealakit/ui-engine`. It ships no CSS and renders no styled markup, so you keep full control of the visuals. Virtualization, creatable options, and built-in tag components are not implemented.
 >
 > Omniselect is not a replacement for a full UI library or design system. Use it when you need accessible selection primitives without adopting a large kit, or when your current library's select is hard to restyle.
 
@@ -50,8 +50,9 @@ use; the rest of the skill still applies.
 
 ## 1. File structure
 
-- Root README plus one README per published unit (package/workspace/crate), in every configured
-  language: `README.md` (source language) + `README_<LANG>.md`.
+- Root `README.md` is a relative short overview at root `README.md`; full overviews live in `docs/overview/overview.<locale>.md` and `docs/packages/<pkg>/overview.<locale>.md` across all 9 locales, and specs/migration guides live in `docs/specs/<spec>/<spec>.<locale>.md` (indexed in `docs/specs/README.md`).
+- Each published sub-package `packages/<pkg>/README.md` is a real (non-symlink) concise English npm card linking to all 9 `docs/packages/<pkg>/overview.<locale>.md` files. Legacy `README_VI.md` and `README_CN.md` files are not used.
+- Paragraphs must never be hard-wrapped across multiple lines (`.oxfmtrc.json` sets `"proseWrap": "never"`).
 - Private, non-product trees (`examples/`, `tools/`, `monitor/`) do not get READMEs unless the
   host repo treats them as products.
 - Headings stay in the source language in all translations so anchors match. Prose, table

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Bundle-size budgets (gzip, minified) for every adapter entry. Framework runtimes and
-// The engine is a peer (X4) and is external, as it is in a release tarball; the
-// private core is bundled. Also checks that `/native` carries no floating code.
+// Bundle-size budgets (gzip, minified) for every adapter entry. Framework runtimes,
+// `@zealakit/omniselect`, and `@zealakit/ui-engine` are external peers (X4).
+// Also checks that `/native` carries no floating/overlay code.
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
@@ -84,10 +84,10 @@ for (const adapter of adapters) {
   }
 }
 
-console.log("adapter  entry   gzip      budget    status");
+console.log("adapter  entry   gzip (kB)  budget (kB)  status");
 for (const r of rows) {
   console.log(
-    `${r.adapter.padEnd(8)} ${r.entry.padEnd(7)} ${`${(r.gzip / 1024).toFixed(2)} kB`.padEnd(9)} ${`${(r.budget / 1024).toFixed(0)} kB`.padEnd(9)} ${r.status}`,
+    `${r.adapter.padEnd(8)} ${r.entry.padEnd(7)} ${`${(r.gzip / 1024).toFixed(2)} kB`.padEnd(10)} ${`${(r.budget / 1024).toFixed(0)} kB`.padEnd(12)} ${r.status}`,
   );
 }
 if (failed) {

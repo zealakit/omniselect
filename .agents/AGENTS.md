@@ -22,19 +22,19 @@ Load the omniselect skill before code, test, docs, or release work. Keep hard ru
 
 | Area | Path | Package |
 | --- | --- | --- |
-| Internal framework-agnostic logic | `packages/core/` | `@zealakit/omniselect` (private) |
+| Framework-agnostic logic (`.`, `./attach`) | `packages/core/` | `@zealakit/omniselect` (public, `private: false`) |
 | Imperative DOM adapter | `packages/vanilla/` | `@zealakit/omniselect-vanilla` |
 | React adapter | `packages/react/` | `@zealakit/omniselect-react` |
 | Vue adapter | `packages/vue/` | `@zealakit/omniselect-vue` |
 | Svelte adapter | `packages/svelte/` | `@zealakit/omniselect-svelte` |
 | Integration examples | `examples/{vanilla,react,vue,svelte,nextjs}/` | private |
-| Product documentation | root `README*.md` + `packages/*/README*.md` (EN, VI, CN) | — |
+| Product documentation | `README.md` (root `README.md` symlink) + `docs/overview/overview.<locale>.md` + `docs/packages/<pkg>/overview.<locale>.md` + `docs/specs/migration/migration.<locale>.md` (9 locales) | — |
 | User-facing integration skills | `skills/omniselect-*.md` | — |
 | Dependency monitor | `monitor/` | local dashboard |
-| Release packaging helper | `scripts/pack-packages.mjs`, `scripts/bundle-core.mjs` | — |
+| Release packaging helper | `scripts/pack-packages.mjs` | — |
 | README structure check | `scripts/check-readmes.mjs` | — |
 | Agent skills | `.agents/skills/{omniselect,readme-system}/SKILL.md` | — |
-| README cover image | `assets/images/omniselect-cover.svg` | — |
+| README cover image | `assets/images/omniselect-cover.jpg` | — |
 
 ## Commands
 
@@ -49,12 +49,12 @@ pnpm format       # oxfmt (write)
 pnpm format:check # oxfmt --check (formatting gate)
 pnpm check        # build + typecheck + test + lint + format check
 pnpm clean        # remove package/example build output and local tarballs
-pnpm pack:packages # pack the four adapter tarballs, Core bundled in, into artifacts/ (no publish)
+pnpm pack:packages # pack all five package tarballs into artifacts/ (no publish)
 pnpm release:check # full checks + package tarballs (no publish)
-pnpm npm:publish:check # build + test all five, pack/bundle/inspect the four adapters (no publish)
-pnpm npm:publish:all   # same preflight, then publish the four adapters (Core is never published)
+pnpm npm:publish:check # build + test all five, pack/inspect all five packages (no publish)
+pnpm npm:publish:all   # same preflight, then publish all five packages
 pnpm size         # gzip budgets per adapter entry (and `/native` must carry no floating code)
-pnpm readme:check # README structure: EN/VI/CN parity, absolute links, H1 = package name
+pnpm readme:check # README structure: 9-locale parity, symlink, npm cards, no wrapped paragraphs
 
 pnpm dev:vanilla
 pnpm dev:react
@@ -76,8 +76,7 @@ pnpm monitor      # dependency dashboard at http://127.0.0.1:4177
   component package (X36), never import
   `@floating-ui/*`, never deep-import the engine's `dist`. The listbox keeps its own ARIA and
   owns its portal.
-- **Engine dependency:** `@zealakit/ui-engine` is a **peer** (`^1.0.0-beta.2`) plus a
-  `link:../../../ui-engine` dev dependency while unpublished (D23); it is never a runtime
+- **Engine dependency:** `@zealakit/ui-engine` is a **peer** (`^1.0.0-beta.3`); it is never a runtime
   dependency and is never bundled. `DismissReason` is a deprecated alias of omniselect's own
   `SelectDismissReason`.
 - **Tests:** new behavior needs focused tests in the owning package (`packages/*/tests/`);
@@ -93,21 +92,12 @@ pnpm monitor      # dependency dashboard at http://127.0.0.1:4177
 - **Naming:** files and folders are `kebab-case`; exported React components are `PascalCase`.
 - **Package surface:** do not export speculative or unimplemented APIs. No placeholder
   components, no fake implementations.
-- **Public packaging:** only the four adapters are published to npm. Core is `"private": true`
-  and never published: `scripts/bundle-core.mjs` copies the built Core into each adapter
-  tarball (`dist/vendor/core/`), rewrites `@zealakit/omniselect` imports to relative paths,
-  and drops the Core dependency. Core keeps **no page-global state**: ids, live regions, layers
-  and the gesture claim belong to the engine, which is shared across copies through its own
-  versioned protocol (X11, spec §3). Never document Core as an install or configuration
-  entry point. No adapter tarball depends on another component package.
+- **Public packaging:** `@zealakit/omniselect` and the four adapters are published to npm (`"private": false`). Adapters declare `@zealakit/omniselect` as a peer dependency rather than bundling it. Core keeps **no page-global state**: ids, live regions, layers and the gesture claim belong to the engine, which is shared across copies through its own versioned protocol (X11, spec §3). No adapter tarball depends on another component package.
 - **Scope:** Select and Combobox (`Select` with an optional `Select.Input`) plus `NativeSelect`.
   No bundled CSS/themes, no schema validation, no JS animation engine. Virtualization,
   creatable options, and built-in tag components are out of scope unless explicitly requested.
   The public surface is frozen at 1.0.0 (`packages/*/tests/api.test.ts`).
-- **Documentation:** There is intentionally no `docs/` folder and no separate docs app. Product
-  documentation lives only in the root README and package READMEs, in EN, VI, and CN, following
-  the [readme-system skill](skills/readme-system/SKILL.md).
-  Keep runnable integration references in `examples/`.
+- **Documentation:** Root `README.md` is a relative short overview at root `README.md`. Full 9-locale product overviews live in `docs/overview/overview.<locale>.md` and `docs/packages/<pkg>/overview.<locale>.md`, and specs/migration guides live in `docs/specs/<spec>/<spec>.<locale>.md` (indexed in `docs/specs/README.md`). Published subpackages keep concise real English `packages/<pkg>/README.md` npm cards linking to all 9 locales, following the [readme-system skill](skills/readme-system/SKILL.md). Keep runnable integration references in `examples/`.
 
 ## Definition of done
 

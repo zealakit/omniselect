@@ -1,10 +1,10 @@
-# @zealakit/omniselect-svelte
+# @zealakit/omniselect-vue
 
-[English](https://github.com/zealakit/omniselect/blob/main/packages/svelte/README.md) | [Tiếng Việt](https://github.com/zealakit/omniselect/blob/main/packages/svelte/README_VI.md) | [中文](https://github.com/zealakit/omniselect/blob/main/packages/svelte/README_CN.md)
+[English](https://github.com/zealakit/omniselect/blob/main/docs/packages/vue/overview.en-US.md) | [Tiếng Việt](https://github.com/zealakit/omniselect/blob/main/docs/packages/vue/overview.vi-VN.md) | [中文](https://github.com/zealakit/omniselect/blob/main/docs/packages/vue/overview.zh-CN.md) | [Русский](https://github.com/zealakit/omniselect/blob/main/docs/packages/vue/overview.ru-RU.md) | [Español](https://github.com/zealakit/omniselect/blob/main/docs/packages/vue/overview.es-ES.md) | [日本語](https://github.com/zealakit/omniselect/blob/main/docs/packages/vue/overview.ja-JP.md) | [ລາວ](https://github.com/zealakit/omniselect/blob/main/docs/packages/vue/overview.lo-LA.md) | [Français](https://github.com/zealakit/omniselect/blob/main/docs/packages/vue/overview.fr-FR.md) | [Deutsch](https://github.com/zealakit/omniselect/blob/main/docs/packages/vue/overview.de-DE.md)
 
 ![Zealakit Omniselect cover](https://github.com/zealakit/omniselect/blob/main/assets/images/omniselect-cover.jpg?raw=true)
 
-适用于 Svelte 的 headless Select 与 Combobox。视觉样式由你负责。
+适用于 Vue 的 headless Select 与 Combobox。视觉样式由你负责。
 
 使用你自己的 CSS 和 `data-*` 状态属性为各部分设置样式。Omniselect 不附带 CSS、图标或动画。
 
@@ -16,10 +16,9 @@
 ## Install
 
 ```bash
-pnpm add @zealakit/omniselect @zealakit/omniselect-svelte @zealakit/ui-engine
+pnpm add @zealakit/omniselect @zealakit/omniselect-vue @zealakit/ui-engine
 ```
 
-Peer 依赖：`svelte` `^5.0.0`。应用已提供它。
 Peer 依赖：`@zealakit/omniselect` 与 `@zealakit/ui-engine`（以及对应的框架 peer 依赖，如适用）。仅支持 ESM。
 
 ## NativeSelect
@@ -28,35 +27,38 @@ Peer 依赖：`@zealakit/omniselect` 与 `@zealakit/ui-engine`（以及对应的
 
 ### Quick start
 
-```svelte
-<script lang="ts">
-  import { NativeSelect } from "@zealakit/omniselect-svelte/native";
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { NativeSelect } from "@zealakit/omniselect-vue/native";
 
-  let fruit = $state("apple");
+const fruit = ref("apple");
 </script>
 
-<NativeSelect.Root bind:value={fruit} name="fruit">
-  <NativeSelect.Label>Fruit</NativeSelect.Label>
-  <NativeSelect.Control>
-    <NativeSelect.Option value="apple">Apple</NativeSelect.Option>
-    <NativeSelect.Option value="banana">Banana</NativeSelect.Option>
-  </NativeSelect.Control>
-  <NativeSelect.Indicator>▾</NativeSelect.Indicator>
-</NativeSelect.Root>
+<template>
+  <NativeSelect.Root v-model="fruit" name="fruit">
+    <NativeSelect.Label>Fruit</NativeSelect.Label>
+    <NativeSelect.Control>
+      <NativeSelect.Option value="apple">Apple</NativeSelect.Option>
+      <NativeSelect.Option value="banana">Banana</NativeSelect.Option>
+    </NativeSelect.Control>
+    <NativeSelect.Indicator>▾</NativeSelect.Indicator>
+  </NativeSelect.Root>
+</template>
 ```
 
 ### Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `value` (`bind:value`) | `T \| null` (`T[]` with `multiple`) | — | 受控值。 |
+| `modelValue` (`v-model`) | `T \| null` (`T[]` with `multiple`) | — | 受控值。 |
 | `defaultValue` | same | `null` (`[]`) | 非受控时的初始值。 |
-| `onValueChange` | `(value) => void` | — | 每次用户更改以及表单重置时调用。 |
+| `@valueChange` | `(value) => void` | — | 每次用户更改以及表单重置时调用。 |
 | `multiple` | `boolean` | `false` | 选择数组而不是单个值。 |
-| `itemToKey` | `(value: T) => string` | `String` | 将值映射为 `<option value>` 以及提交的表单值。 |
+| `itemToKey` | `(value) => string` | `String` | 将值映射为 `<option value>` 以及提交的表单值。 |
 | `name`, `form`, `required`, `disabled`, `autocomplete` | native | — | 转发给 `<select>`。 |
 | `invalid` | `boolean` | `false` | 从外部将字段标记为无效（例如表单库的错误）：设置 `data-invalid` 和 `aria-invalid`。值改变时不会被清除。 |
-| `children` | `Snippet` | — | 各个 part。Root 不渲染任何元素。 |
+| default slot | `VNode[]` | — | 各个 part。Root 不渲染任何元素。 |
 
 ### Parts
 
@@ -65,7 +67,7 @@ Peer 依赖：`@zealakit/omniselect` 与 `@zealakit/ui-engine`（以及对应的
 | `Root` | 无 | 持有值、表单属性和选项集合。 |
 | `Label` | `label` | 与 control 关联。 |
 | `Control` | `select` | 唯一可聚焦的元素，其他 props 会被转发。 |
-| `Option` | `option` | `value`、`disabled`、`textValue`。 |
+| `Option` | `option` | `value`, `disabled`, `textValue`. |
 | `OptionGroup` | `optgroup` | `label`、`disabled`；禁用分组会禁用其中的选项。 |
 | `Indicator` | `span` | 装饰性插槽，带 `aria-hidden`。 |
 
@@ -88,41 +90,44 @@ Peer 依赖：`@zealakit/omniselect` 与 `@zealakit/ui-engine`（以及对应的
 
 ### Quick start
 
-```svelte
-<script lang="ts">
-  import { Select } from "@zealakit/omniselect-svelte/select";
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { Select } from "@zealakit/omniselect-vue/select";
 
-  let fruit = $state<string | null>("apple");
+const fruit = ref<string | null>("apple");
 </script>
 
-<Select.Root bind:value={fruit}>
-  <Select.Label>Fruit</Select.Label>
-  <Select.Control>
-    <Select.Trigger>
-      <Select.Value placeholder="Pick a fruit" />
-      <Select.Indicator>▾</Select.Indicator>
-    </Select.Trigger>
-    <Select.Clear>×</Select.Clear>
-  </Select.Control>
-  <Select.Popover>
-    <Select.List>
-      <Select.Item value="apple">Apple <Select.ItemIndicator>✓</Select.ItemIndicator></Select.Item>
-      <Select.Item value="banana">Banana</Select.Item>
-    </Select.List>
-  </Select.Popover>
-</Select.Root>
+<template>
+  <Select.Root v-model="fruit">
+    <Select.Label>Fruit</Select.Label>
+    <Select.Control>
+      <Select.Trigger>
+        <Select.Value placeholder="Pick a fruit" />
+        <Select.Indicator>▾</Select.Indicator>
+      </Select.Trigger>
+      <Select.Clear>×</Select.Clear>
+    </Select.Control>
+    <Select.Popover>
+      <Select.List>
+        <Select.Item value="apple">Apple <Select.ItemIndicator>✓</Select.ItemIndicator></Select.Item>
+        <Select.Item value="banana">Banana</Select.Item>
+      </Select.List>
+    </Select.Popover>
+  </Select.Root>
+</template>
 ```
 
 ### Props
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `value` (`bind:value`) | `T \| null` | — | 已选值。已定义时为受控。 |
+| `modelValue` (`v-model`) | `T \| null` | — | 已选值。已定义时为受控。 |
 | `defaultValue` | `T \| null` | `null` | 非受控时的初始值。 |
-| `onValueChange` | `(value: T \| null) => void` | — | 值变化时调用。 |
-| `open` (`bind:open`) | `boolean` | — | 受控的打开状态。 |
+| `@valueChange` | `(value) => void` | — | 值变化时调用。 |
+| `open` (`v-model:open`) | `boolean` | — | 受控的打开状态。 |
 | `defaultOpen` | `boolean` | `false` | 初始打开状态。 |
-| `onOpenChange` | `(open, reason) => void` | — | 以新状态和原因调用：`trigger`、`keyboard`、`select`、`escape`、`tab`、`outside`、`toggle`、`empty` 或 `imperative`。 |
+| `@openChange` | `(open, reason) => void` | — | 以新状态和原因调用：`trigger`、`keyboard`、`select`、`escape`、`tab`、`outside`、`toggle`、`empty` 或 `imperative`。 |
 | `itemToKey` | `(value: T) => string` | `String` | 将值映射为稳定的字符串 key。默认 `String`。 |
 | `itemToString` | `(value: T) => string` | `String` | 已选值对应选项尚未挂载时使用的标签。 |
 | `disabled`, `required` | `boolean` | `false` | 禁止打开和选择。 |
@@ -134,7 +139,7 @@ Peer 依赖：`@zealakit/omniselect` 与 `@zealakit/ui-engine`（以及对应的
 | `offset` | `number` | `4` | 锚点与弹层之间的间距（像素）。 |
 | `matchWidth` | `boolean` | `true` | 在弹层上设置 `--omniselect-anchor-width`。 |
 | `portal` | `boolean \| Element` | `true` | `true` 传送到 `document.body`，传入元素则传送到该元素，`false` 原地渲染。 |
-| `children` | `Snippet` | — | 各个 part。Root 不渲染任何元素。 |
+| `children` | `VNode[]` | — | 各个 part。Root 不渲染任何元素。 |
 
 ### Parts
 
@@ -148,8 +153,8 @@ Peer 依赖：`@zealakit/omniselect` 与 `@zealakit/ui-engine`（以及对应的
 | `Clear` | `button` | 重置选择。请放在触发器旁边。 |
 | `Indicator` | `span` | 装饰图标，带 `aria-hidden`。 |
 | `Popover` | `div` | 带翻转和平移的浮动层，可通过 Escape 和外部点击关闭。 |
-| `List` | `div` | `role="listbox"`。 |
-| `Group`、`GroupLabel` | `div` | 由其标签命名的 `role="group"`；`disabled` 会向下级联。 |
+| `List` | `div` | `role="listbox"`. |
+| `Group`, `GroupLabel` | `div` | 由其标签命名的 `role="group"`；`disabled` 会向下级联。 |
 | `Item` | `div` | `role="option"`；接受 `value`、`disabled`、`textValue`。 |
 | `ItemIndicator` | `span` | 仅在所属选项被选中时渲染。 |
 | `Empty` | `div` | 没有内容可显示时渲染。 |
@@ -179,12 +184,12 @@ Peer 依赖：`@zealakit/omniselect` 与 `@zealakit/ui-engine`（以及对应的
 
 | Attribute | Where | Purpose |
 | --- | --- | --- |
-| `data-state` | Trigger、Control、Indicator、Popover、List | `open` 或 `closed`。 |
-| `data-placeholder` | Trigger、Value | 尚未选择。 |
+| `data-state` | Trigger, Control, Indicator, Popover, List | `open` 或 `closed`。 |
+| `data-placeholder` | Trigger, Value | 尚未选择。 |
 | `data-highlighted` | Item | 键盘或指针高亮。 |
-| `data-selected`、`data-state` | Item | 已选（`checked`）或未选。 |
-| `data-disabled` | Root 各 part、Item、Group | 禁用状态。 |
-| `data-side`、`data-align` | Popover | 解析后的位置。 |
+| `data-selected`, `data-state` | Item | 已选（`checked`）或未选。 |
+| `data-disabled` | Root parts, Item, Group | 禁用状态。 |
+| `data-side`, `data-align` | Popover | 解析后的位置。 |
 | `--omniselect-anchor-width` | Popover | control 的宽度，用于 `matchWidth`。 |
 | `--omniselect-available-height` | Popover | 弹层所在一侧的剩余空间。 |
 
@@ -192,8 +197,8 @@ Peer 依赖：`@zealakit/omniselect` 与 `@zealakit/ui-engine`（以及对应的
 
 添加 `Select.Input` 即可把 Select 变成可搜索的 combobox（WAI-ARIA 带列表自动补全的可编辑 combobox 模式）。输入框拥有 `role="combobox"` 并保持焦点；触发器变为带有 `triggerLabel` 名称的普通按钮。用户输入时会过滤选项。
 
-```svelte
-<Select.Root bind:value={fruit} bind:inputValue={query}>
+```vue
+<Select.Root v-model="fruit">
   <Select.Control>
     <Select.Input placeholder="Search fruit" />
     <Select.Trigger><Select.Indicator>▾</Select.Indicator></Select.Trigger>
@@ -212,13 +217,13 @@ Peer 依赖：`@zealakit/omniselect` 与 `@zealakit/ui-engine`（以及对应的
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `inputValue`、`defaultInputValue` | `string` | `""` | 搜索文本。定义 `inputValue` 时为受控。 |
+| `inputValue`, `defaultInputValue` | `string` | `""` | 搜索文本。定义 `inputValue` 时为受控。 |
 | `onInputChange` | `(text, reason) => void` | — | 原因：`input`、`select`、`clear`、`close` 或 `reset`。 |
 | `filter` | `FilterFn \| false` | contains | 自定义 `(item, query) => boolean`，或 `false` 表示在外部过滤（异步搜索）。 |
-| `openOnFocus`、`openOnInput` | `boolean` | `false`、`true` | 输入框获得焦点时或输入时打开。 |
+| `openOnFocus`, `openOnInput` | `boolean` | `false`, `true` | 输入框获得焦点时或输入时打开。 |
 | `selectionBehavior` | `"replace-input" \| "keep-input" \| "clear-input"` | `"replace-input"` | 选择后输入框显示的内容。 |
 | `restoreOnBlur` | `boolean` | `true` | 输入框失焦时还原已选标签。 |
-| `autoHighlight`、`autoSelectOnTab` | `boolean` | `true`、`false` | 输入时高亮第一个匹配项；按 Tab 时选中高亮项。 |
+| `autoHighlight`, `autoSelectOnTab` | `boolean` | `true`, `false` | 输入时高亮第一个匹配项；按 Tab 时选中高亮项。 |
 | `triggerLabel` | `string` | `"Show options"` | combobox 模式下触发器的可访问名称。 |
 
 ### Combobox keyboard
@@ -239,7 +244,7 @@ Peer 依赖：`@zealakit/omniselect` 与 `@zealakit/ui-engine`（以及对应的
 
 把 `Select.Input` 放在 `Select.Popover` 内、列表上方，即可得到内嵌在下拉层中的搜索框。触发器仍是普通的 select 控件（占位文本、值或 chip）。打开弹层会自动聚焦输入框，输入时方向键和 Enter 都可用，搜索框始终从空开始并在每次关闭时清空，选择也不会让它移位。输入框拥有 `role="combobox"`，触发器保留自己的标签和值，搜索框中按 Backspace 不会删除 chip，关闭时焦点回到触发器。在内联 combobox 中，按下控件上的任意位置（按钮和输入框除外）会聚焦输入框并打开列表。请把控件样式做成一个圆角容器，用 `--omniselect-anchor-width` 设置弹层宽度，并让搜索框 `position: sticky`；示例中展示了这一切。
 
-```svelte
+```vue
 <Select.Root>
   <Select.Control>
     <Select.Trigger>
@@ -261,16 +266,12 @@ Peer 依赖：`@zealakit/omniselect` 与 `@zealakit/ui-engine`（以及对应的
 
 设置 `multiple` 即可选择一个值数组。选择后列表保持打开，`Value` 会把标签连接起来，并且还提供已选项以便你渲染 chip。这是 APG 的 multiselectable listbox 模式：列表上有 `aria-multiselectable`，每个选项上有 `aria-selected`。
 
-```svelte
-<Select.Root bind:value={fruits} multiple name="fruits">
+```vue
+<Select.Root v-model="fruits" multiple name="fruits">
   <Select.Control>
     <Select.Trigger>
-      <Select.Value placeholder="Pick fruit">
-        {#snippet children({ items, remove })}
-          {#each items as item (item.key)}
-            <span onclick={() => remove(item.value)}>{item.label} ×</span>
-          {/each}
-        {/snippet}
+      <Select.Value placeholder="Pick fruit" v-slot="{ items, remove }">
+        <span v-for="item in items" :key="item.key" @click="remove(item.value)">{{ item.label }} ×</span>
       </Select.Value>
     </Select.Trigger>
   </Select.Control>
@@ -289,7 +290,7 @@ Peer 依赖：`@zealakit/omniselect` 与 `@zealakit/ui-engine`（以及对应的
 | --- | --- | --- | --- |
 | `multiple` | `boolean` | `false` | 选择值数组；`closeOnSelect` 默认为 `false`。 |
 | `maxSelected` | `number` | — | 选满该数量后禁用其余选项。 |
-| `announce`、`messages` | `boolean`、`{ added, removed }` | `true` | 通过礼貌的 live region 播报添加和移除；可覆盖文本用于 i18n。 |
+| `announce`, `messages` | `boolean`, `{ added, removed }` | `true` | 通过礼貌的 live region 播报添加和移除；可覆盖文本用于 i18n。 |
 
 ### Multiple keyboard
 
@@ -306,7 +307,7 @@ Peer 依赖：`@zealakit/omniselect` 与 `@zealakit/ui-engine`（以及对应的
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `name`、`form` | `string` | — | 字段名称以及所属 `<form>` 的 id。 |
+| `name`, `form` | `string` | — | 字段名称以及所属 `<form>` 的 id。 |
 | `required` | `boolean` | `false` | 未选择时阻止表单提交；触发器会获得 `data-invalid` 和焦点。 |
 | `value` in FormData | keys | — | 每个值以其 `itemToKey` 字符串提交。 |
 
@@ -316,12 +317,10 @@ Peer 依赖：`@zealakit/omniselect` 与 `@zealakit/ui-engine`（以及对应的
 
 `Select.LoadMore` 是分页数据的哨兵元素。请把它放在 `Select.List` 的最后；当列表打开、`hasMore` 为 `true` 且 `isLoading` 为 `false` 时，它滚动进入视野（或键盘到达最后一项）就会调用 `onLoadMore`。库本身从不发起请求：请求、分页状态和防抖都由你负责。
 
-```svelte
+```vue
 <Select.List>
-  {#each items as item (item.id)}
-    <Select.Item value={item.id}>{item.name}</Select.Item>
-  {/each}
-  <Select.LoadMore isLoading={isFetching} hasMore={hasNextPage} onLoadMore={fetchNextPage}>
+  <Select.Item v-for="item in items" :key="item.id" :value="item.id">{{ item.name }}</Select.Item>
+  <Select.LoadMore :is-loading="isFetching" :has-more="hasNextPage" @load-more="fetchNextPage">
     Loading…
   </Select.LoadMore>
 </Select.List>
@@ -360,12 +359,12 @@ Peer 依赖：`@zealakit/omniselect` 与 `@zealakit/ui-engine`（以及对应的
 
 | Export | From |
 | --- | --- |
-| `DismissReason` (type) | `@zealakit/overlay-svelte` |
+| `DismissReason` (type) | `@zealakit/overlay-vue` |
 | `Placement` (type) | `@zealakit/ui-engine/position` |
 
 ## Agent Skill
 
-- [Omniselect Svelte](https://github.com/zealakit/omniselect/blob/main/skills/omniselect-svelte.md) — Svelte 的安装与导入规则。
+- [Omniselect Vue](https://github.com/zealakit/omniselect/blob/main/skills/omniselect-vue.md) — Vue 的安装与导入规则。
 
 ## License
 

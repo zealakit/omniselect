@@ -44,4 +44,4 @@ All notable changes to this project are documented here. Every package shares on
 
 ### Migration
 
-See [MIGRATION.md](./MIGRATION.md).
+See [docs/specs/migration/migration.en-US.md](./docs/specs/migration/migration.en-US.md).
