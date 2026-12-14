@@ -405,7 +405,7 @@ function versionExists(name: string, version: string): boolean {
   const result = runCaptured("npm", ["view", `${name}@${version}`, "version"], PROJECT_ROOT);
 
   if (result.status === 0) {
-    return true;
+    return result.stdout.trim().length > 0;
   }
 
   if (isNpmNotFound(result.stderr, result.stdout)) {
@@ -591,14 +591,29 @@ function assertPackedEntryPoints(pkg: PackageConfig, packed: PackageJson): void 
     fail(`${pkg.label} packed manifest is missing "exports".`);
   }
 
-  const rootExport = (packed.exports as Record<string, unknown>)["."];
+  const exportsMap = packed.exports as Record<string, unknown>;
+  const rootExport = exportsMap["."];
   if (!rootExport || typeof rootExport !== "object") {
     fail(`${pkg.label} packed manifest is missing the "." export.`);
   }
 
-  for (const [condition, target] of Object.entries(rootExport as Record<string, unknown>)) {
-    if (typeof target === "string" && !target.startsWith("./dist/")) {
-      fail(`${pkg.label} packed export "${condition}" must point into ./dist (found "${target}").`);
+  for (const [subpath, entry] of Object.entries(exportsMap)) {
+    if (subpath === "./package.json") continue;
+    if (typeof entry === "string") {
+      if (!entry.startsWith("./dist/")) {
+        fail(`${pkg.label} packed export "${subpath}" must point into ./dist (found "${entry}").`);
+      }
+      continue;
+    }
+    if (!entry || typeof entry !== "object") {
+      fail(`${pkg.label} packed export "${subpath}" must be an object or ./dist path.`);
+    }
+    for (const [condition, target] of Object.entries(entry as Record<string, unknown>)) {
+      if (typeof target === "string" && !target.startsWith("./dist/")) {
+        fail(
+          `${pkg.label} packed export "${subpath}"."${condition}" must point into ./dist (found "${target}").`,
+        );
+      }
     }
   }
 }
@@ -754,7 +769,9 @@ function preflight(
 function publishPackage(tarball: string): void {
   // A prerelease (1.0.0-beta.1) must not become the `latest` dist-tag: publish it under its
   // prerelease id (`beta`, `rc`, ...) so `npm i` keeps resolving the last stable version.
-  const version = /-(\w+)\.\d+\.tgz$/.exec(path.basename(tarball));
+  const version = /-\d+\.\d+\.\d+-([a-zA-Z0-9-]+)(?:\.[a-zA-Z0-9-]+)*\.tgz$/.exec(
+    path.basename(tarball),
+  );
   const tag = version ? ["--tag", version[1] as string] : [];
   runInherited("npm", ["publish", tarball, "--access", "public", ...tag], PROJECT_ROOT);
 }

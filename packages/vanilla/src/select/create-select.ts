@@ -186,33 +186,43 @@ export function createSelect(root: HTMLElement, options: SelectOptions = {}): Se
 
   let popoverController: PopoverController | null = null;
   const unregister: (() => void)[] = [];
+  let destroyed = false;
+  let suppressCollectionRender = false;
 
   const registerItems = () => {
-    for (const off of unregister.splice(0)) {
-      off();
-    }
-    for (const group of Array.from(popover.querySelectorAll<HTMLElement>('[data-part="group"]'))) {
-      const id = group.id || nextId("group");
-      group.dataset.groupId = id;
-      unregister.push(
-        machine.collection.registerGroup(id, {
-          disabled: group.hasAttribute("data-disabled"),
-        }),
-      );
-    }
-    for (const el of Array.from(list.querySelectorAll<HTMLElement>('[data-part="item"]'))) {
-      const key = el.dataset.value ?? "";
-      const group = el.closest<HTMLElement>('[data-part="group"]');
-      unregister.push(
-        machine.collection.register({
-          key,
-          value: key,
-          textValue: el.dataset.textValue ?? getItemText(el),
-          disabled: el.hasAttribute("data-disabled") || el.getAttribute("aria-disabled") === "true",
-          groupId: group?.dataset.groupId ?? null,
-          node: el,
-        }),
-      );
+    suppressCollectionRender = true;
+    try {
+      for (const off of unregister.splice(0)) {
+        off();
+      }
+      for (const group of Array.from(
+        popover.querySelectorAll<HTMLElement>('[data-part="group"]'),
+      )) {
+        const id = group.id || nextId("group");
+        group.dataset.groupId = id;
+        unregister.push(
+          machine.collection.registerGroup(id, {
+            disabled: group.hasAttribute("data-disabled"),
+          }),
+        );
+      }
+      for (const el of Array.from(list.querySelectorAll<HTMLElement>('[data-part="item"]'))) {
+        const key = el.dataset.value ?? "";
+        const group = el.closest<HTMLElement>('[data-part="group"]');
+        unregister.push(
+          machine.collection.register({
+            key,
+            value: key,
+            textValue: el.dataset.textValue ?? getItemText(el),
+            disabled:
+              el.hasAttribute("data-disabled") || el.getAttribute("aria-disabled") === "true",
+            groupId: group?.dataset.groupId ?? null,
+            node: el,
+          }),
+        );
+      }
+    } finally {
+      suppressCollectionRender = false;
     }
   };
 
@@ -342,8 +352,9 @@ export function createSelect(root: HTMLElement, options: SelectOptions = {}): Se
   // Announcements go through the engine's one page live region (D10). The
   // `data-part="live-region"` element stays for compatibility only: it is empty,
   // has no `role`/`aria-live`, and is deprecated until the next major.
+  let deprecatedRegion: HTMLElement | null = null;
   if (options.announce !== false) {
-    const deprecatedRegion = document.createElement("span");
+    deprecatedRegion = document.createElement("span");
     deprecatedRegion.setAttribute("data-part", "live-region");
     deprecatedRegion.setAttribute("data-deprecated", "announce through @zealakit/ui-engine");
     root.append(deprecatedRegion);
@@ -435,7 +446,18 @@ export function createSelect(root: HTMLElement, options: SelectOptions = {}): Se
     render();
     renderLoad();
   });
-  const offCollection = machine.collection.subscribe(render);
+  let renderScheduled = false;
+  const scheduleRender = () => {
+    if (renderScheduled || suppressCollectionRender) return;
+    renderScheduled = true;
+    queueMicrotask(() => {
+      renderScheduled = false;
+      if (!destroyed) {
+        render();
+      }
+    });
+  };
+  const offCollection = machine.collection.subscribe(scheduleRender);
 
   const onTriggerClick = () => {
     machine.toggle();
@@ -492,8 +514,14 @@ export function createSelect(root: HTMLElement, options: SelectOptions = {}): Se
       event.preventDefault();
     }
   };
-  // Keep focus on the trigger/input (also when grabbing the scrollbar).
-  const onPopoverMouseDown = (event: Event) => event.preventDefault();
+  // Keep focus on the trigger/input (also when grabbing the scrollbar),
+  // but allow interactive inputs/textareas inside the popover to focus and place caret.
+  const onPopoverMouseDown = (event: Event) => {
+    const target = event.target as Element | null;
+    if (!target?.closest?.('input, textarea, [contenteditable="true"]')) {
+      event.preventDefault();
+    }
+  };
   const itemOf = (event: Event): HTMLElement | null =>
     (event.target as Element | null)?.closest?.('[data-part="item"]') as HTMLElement | null;
   const onPointerDown = (event: Event) => {
@@ -549,7 +577,12 @@ export function createSelect(root: HTMLElement, options: SelectOptions = {}): Se
   const offClear = clearEl ? machine.registerClear() : () => {};
 
   const observer =
-    typeof MutationObserver === "undefined" ? null : new MutationObserver(() => registerItems());
+    typeof MutationObserver === "undefined"
+      ? null
+      : new MutationObserver(() => {
+          registerItems();
+          render();
+        });
   observer?.observe(list, { childList: true, subtree: true });
 
   registerItems();
@@ -584,6 +617,7 @@ export function createSelect(root: HTMLElement, options: SelectOptions = {}): Se
       remeasure();
     },
     destroy() {
+      destroyed = true;
       observer?.disconnect();
       unsubscribe();
       offCollection();
@@ -604,14 +638,14 @@ export function createSelect(root: HTMLElement, options: SelectOptions = {}): Se
       inputEl?.removeEventListener("click", onInputClick);
       inputEl?.removeEventListener("blur", onInputBlur);
       offInput();
-      observer?.disconnect();
       sentinelObserver?.disconnect();
       offLoadMore();
       guard.destroy();
       composition?.destroy();
       offReset();
-      hidden?.remove();
       popoverController?.destroy();
+      deprecatedRegion?.remove();
+      hidden?.remove();
       machine.destroy();
     },
   };

@@ -199,9 +199,16 @@ export function Root<T>(props: SelectRootProps<T>) {
   }
   const machine = machineRef.current;
 
+  const aliveRef = useRef(true);
   useEffect(() => {
+    aliveRef.current = true;
     return () => {
-      machine.destroy();
+      aliveRef.current = false;
+      queueMicrotask(() => {
+        if (!aliveRef.current) {
+          machine.destroy();
+        }
+      });
     };
   }, [machine]);
 

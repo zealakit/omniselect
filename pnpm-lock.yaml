@@ -197,8 +197,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/react
       '@zealakit/ui-engine':
-        specifier: ^1.0.0-beta.3
-        version: 1.0.0-beta.3
+        specifier: ^1.0.0-beta.4
+        version: 1.0.0-beta.4
       next:
         specifier: ^16.4.6
         version: 16.4.6(@babel/core@7.29.13)(@types/node@24.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -240,8 +240,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/react
       '@zealakit/ui-engine':
-        specifier: ^1.0.0-beta.3
-        version: 1.0.0-beta.3
+        specifier: ^1.0.0-beta.4
+        version: 1.0.0-beta.4
       react:
         specifier: ^19.2.0
         version: 19.3.1
@@ -283,8 +283,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/svelte
       '@zealakit/ui-engine':
-        specifier: ^1.0.0-beta.3
-        version: 1.0.0-beta.3
+        specifier: ^1.0.0-beta.4
+        version: 1.0.0-beta.4
       svelte:
         specifier: ^5.41.0
         version: 5.58.0
@@ -314,8 +314,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/vanilla
       '@zealakit/ui-engine':
-        specifier: ^1.0.0-beta.3
-        version: 1.0.0-beta.3
+        specifier: ^1.0.0-beta.4
+        version: 1.0.0-beta.4
       zod:
         specifier: ^4.6.7
         version: 4.6.7
@@ -339,8 +339,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/vue
       '@zealakit/ui-engine':
-        specifier: ^1.0.0-beta.3
-        version: 1.0.0-beta.3
+        specifier: ^1.0.0-beta.4
+        version: 1.0.0-beta.4
       vee-validate:
         specifier: ^4.15.1
         version: 4.15.1(vue@3.5.45(typescript@5.9.3))
@@ -367,8 +367,8 @@ importers:
   packages/core:
     devDependencies:
       '@zealakit/ui-engine':
-        specifier: ^1.0.0-beta.3
-        version: 1.0.0-beta.3
+        specifier: ^1.0.0-beta.4
+        version: 1.0.0-beta.4
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4
@@ -388,8 +388,8 @@ importers:
         specifier: workspace:^
         version: link:../core
       '@zealakit/ui-engine':
-        specifier: ^1.0.0-beta.3
-        version: 1.0.0-beta.3
+        specifier: ^1.0.0-beta.4
+        version: 1.0.0-beta.4
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4
@@ -409,8 +409,8 @@ importers:
         specifier: workspace:^
         version: link:../core
       '@zealakit/ui-engine':
-        specifier: ^1.0.0-beta.3
-        version: 1.0.0-beta.3
+        specifier: ^1.0.0-beta.4
+        version: 1.0.0-beta.4
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4
@@ -427,8 +427,8 @@ importers:
         specifier: workspace:^
         version: link:../core
       '@zealakit/ui-engine':
-        specifier: ^1.0.0-beta.3
-        version: 1.0.0-beta.3
+        specifier: ^1.0.0-beta.4
+        version: 1.0.0-beta.4
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4
@@ -442,8 +442,8 @@ importers:
         specifier: workspace:^
         version: link:../core
       '@zealakit/ui-engine':
-        specifier: ^1.0.0-beta.3
-        version: 1.0.0-beta.3
+        specifier: ^1.0.0-beta.4
+        version: 1.0.0-beta.4
       happy-dom:
         specifier: ^21.0.4
         version: 21.0.4
@@ -1645,8 +1645,8 @@ packages:
       '@vue/server-renderer':
         optional: true
 
-  '@zealakit/ui-engine@1.0.0-beta.3':
-    resolution: {integrity: sha512-oUddUSKRVmP64rNQQ6pGmBGdjLueUgclgoBtBhx9Txqkzyf2Fs3eiVkJHrwdza114oLLf8r+w7oQ/9xRQbEqww==}
+  '@zealakit/ui-engine@1.0.0-beta.4':
+    resolution: {integrity: sha512-b93HHaxlzjRrvUFYZWSKZ3gK3XEZzztiPi3FR8EFGv4/gsMO9fZ7GX+91SIzse3xjDUmTgIWWJUTYxu05uFlTw==}
     engines: {node: '>=20'}
 
   abbrev@5.0.0:
@@ -3183,7 +3183,7 @@ snapshots:
     optionalDependencies:
       '@vue/server-renderer': 3.5.45
 
-  '@zealakit/ui-engine@1.0.0-beta.3': {}
+  '@zealakit/ui-engine@1.0.0-beta.4': {}
 
   abbrev@5.0.0: {}
 

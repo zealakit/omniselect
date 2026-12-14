@@ -427,10 +427,20 @@ export function createSelectMachine<T>(options: SelectMachineOptions<T>): Select
           return;
         }
         store.set({ version: collection.version() });
+        const nextState = store.get();
+        if (
+          nextState.open &&
+          !props.allowsEmptyCollection &&
+          !nextState.hasLoading &&
+          !collection.hasVisible()
+        ) {
+          machine.close("empty");
+        }
       });
     }
     const state = store.get();
     if (
+      filterQuery === "" &&
       state.open &&
       !props.allowsEmptyCollection &&
       !state.hasLoading &&
@@ -494,11 +504,10 @@ export function createSelectMachine<T>(options: SelectMachineOptions<T>): Select
     }));
 
   const firstSelectedVisibleKey = (): string | null => {
-    const keys = selection.keys(store.get().value);
-    const visible = collection.visible();
+    const keys = getSelectedKeys();
     for (const key of keys) {
-      const item = visible.find((v) => v.key === key);
-      if (item && !item.disabled) {
+      const item = collection.get(key);
+      if (item && !item.disabled && collection.isVisible(key)) {
         return key;
       }
     }
@@ -769,13 +778,13 @@ export function createSelectMachine<T>(options: SelectMachineOptions<T>): Select
       if (!multiple || props.disabled || props.maxSelected !== undefined) {
         return;
       }
-      let current = store.get().value;
+      const values: T[] = [];
       for (const item of collection.visible()) {
         if (!item.disabled) {
-          current = selection.select(current, item.value);
+          values.push(item.value);
         }
       }
-      valueCtl.set(current);
+      valueCtl.set(selection.selectMany(store.get().value, values));
     },
     maxReached,
     setValue(next) {

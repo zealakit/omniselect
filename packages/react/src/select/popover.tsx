@@ -142,8 +142,12 @@ export const Popover = forwardRef<HTMLDivElement, SelectPopoverProps>(function S
       {...rest}
       onMouseDown={(event) => {
         rest.onMouseDown?.(event);
-        // Keep focus on the trigger/input (also when grabbing the scrollbar).
-        event.preventDefault();
+        // Keep focus on the trigger/input (also when grabbing the scrollbar),
+        // but allow interactive inputs/textareas inside the popover to focus and place caret.
+        const target = event.target as Element | null;
+        if (!target?.closest?.('input, textarea, [contenteditable="true"]')) {
+          event.preventDefault();
+        }
       }}
       ref={mergedRef}
       hidden={!mounted && !open}
