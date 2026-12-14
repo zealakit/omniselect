@@ -148,8 +148,16 @@ export const Root = defineComponent({
       });
     }
     const version = shallowRef(0);
-    const stop = machine.store.subscribe(() => {
+    let lastAnnouncement = "";
+    const stop = machine.store.subscribe((next) => {
       version.value += 1;
+      if (props.announce !== false) {
+        const message = next.announcement;
+        if (message !== "" && message !== lastAnnouncement) {
+          lastAnnouncement = message;
+          announce(message, { politeness: "polite" });
+        }
+      }
     });
     onBeforeUnmount(() => {
       stop();
@@ -220,7 +228,6 @@ export const Root = defineComponent({
     provide(selectKey, context);
     const hidden = shallowRef<HTMLSelectElement | null>(null);
     let offReset: (() => void) | undefined;
-    let lastAnnouncement = "";
     onMounted(() => {
       const owner = hidden.value?.form;
       if (!owner) {
@@ -272,13 +279,6 @@ export const Root = defineComponent({
       // major; it has no role and no aria-live.
       if (props.announce !== false) {
         out.push(h("span", { "data-part": "live-region", "data-deprecated": true }));
-      }
-      if (props.announce !== false) {
-        const message = machine.store.get().announcement;
-        if (message !== "" && message !== lastAnnouncement) {
-          lastAnnouncement = message;
-          announce(message, { politeness: "polite" });
-        }
       }
       return out;
     };

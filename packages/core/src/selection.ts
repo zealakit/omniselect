@@ -14,6 +14,8 @@ export type SelectionModel<T> = {
   empty: () => T | null | T[];
   /** Single: replace (no-op if same key). Multi: add if missing. */
   select: (current: T | null | T[], value: T) => T | null | T[];
+  /** Batch select in a single O(N) pass. */
+  selectMany: (current: T | null | T[], values: readonly T[]) => T | null | T[];
   /** Single: same as `select`. Multi: add or remove. */
   toggle: (current: T | null | T[], value: T) => T | null | T[];
   remove: (current: T | null | T[], value: T) => T | null | T[];
@@ -60,6 +62,29 @@ export function createSelection<T>(options: {
         return value;
       }
       return has(current, value) ? current : [...toList(current), value];
+    },
+    selectMany(current, values) {
+      if (mode === "single") {
+        return values.length === 0
+          ? current
+          : model.select(current, values[values.length - 1] as T);
+      }
+      const base = toList(current);
+      const seen = new Set(getKeySet(base));
+      const added: T[] = [];
+      for (const value of values) {
+        const key = itemToKey(value);
+        if (!seen.has(key)) {
+          seen.add(key);
+          added.push(value);
+        }
+      }
+      if (added.length === 0) {
+        return current;
+      }
+      const next = [...base, ...added];
+      keySetCache.set(next, seen);
+      return next;
     },
     toggle(current, value) {
       if (mode === "single") {
