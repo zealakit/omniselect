@@ -158,7 +158,7 @@ export const Popover = forwardRef<HTMLDivElement, SelectPopoverProps>(function S
     />
   );
 
-  if (typeof document === "undefined" || context.portal === false) {
+  if (typeof document === "undefined" || context.portal === false || context.portal === null) {
     return content;
   }
   return createPortal(

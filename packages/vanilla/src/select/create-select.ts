@@ -258,7 +258,7 @@ export function createSelect(root: HTMLElement, options: SelectOptions = {}): Se
     }
     if (empty) {
       // While a page is loading the list is not empty yet.
-      empty.hidden = machine.collection.visible().length !== 0 || state.hasLoading;
+      empty.hidden = machine.collection.hasVisible() || state.hasLoading;
       empty.setAttribute("role", "option");
       empty.setAttribute("aria-disabled", "true");
       empty.setAttribute("aria-selected", "false");
@@ -360,17 +360,26 @@ export function createSelect(root: HTMLElement, options: SelectOptions = {}): Se
     root.append(deprecatedRegion);
   }
 
+  let lastHiddenKeys: string[] | null = null;
   renderForm = () => {
     if (hidden) {
-      hidden.replaceChildren(
-        ...machine.selectedKeys().map((key) => {
-          const option = document.createElement("option");
-          option.value = key;
-          option.textContent = key;
-          option.selected = true;
-          return option;
-        }),
-      );
+      const keys = machine.selectedKeys();
+      const unchanged =
+        lastHiddenKeys !== null &&
+        lastHiddenKeys.length === keys.length &&
+        lastHiddenKeys.every((k, i) => k === keys[i]);
+      if (!unchanged) {
+        lastHiddenKeys = [...keys];
+        hidden.replaceChildren(
+          ...keys.map((key) => {
+            const option = document.createElement("option");
+            option.value = key;
+            option.textContent = key;
+            option.selected = true;
+            return option;
+          }),
+        );
+      }
     }
     const message = machine.store.get().announcement;
     if (message !== "" && message !== lastAnnouncement) {

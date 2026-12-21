@@ -77,7 +77,7 @@ export const Item = defineComponent({
     watch(
       () => element.value,
       (node) => {
-        if (node && machine.collection.get(key())?.node !== node) {
+        if (machine.collection.get(key())?.node !== node) {
           machine.collection.update(key(), { node });
         }
       },
@@ -107,10 +107,6 @@ export const Item = defineComponent({
       fallbackText = vnodeText(content);
       if (!machine.collection.isVisible(key()) && machine.collection.get(key())) {
         // Filtered out: stay registered, render nothing.
-        // Drop the stale node once (updating on every render would loop).
-        if (machine.collection.get(key())?.node) {
-          queueMicrotask(() => machine.collection.update(key(), { node: null }));
-        }
         return null;
       }
       const attrs = machine.attrs.item(key());

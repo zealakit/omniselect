@@ -94,7 +94,9 @@ function ItemImpl<T>(
 
   // The element mounts and unmounts as the filter changes; keep the DOM-order node current.
   useIsomorphicLayoutEffect(() => {
-    machine.collection.update(key, { node: elementRef.current });
+    if (machine.collection.get(key)?.node !== elementRef.current) {
+      machine.collection.update(key, { node: elementRef.current });
+    }
   }, [machine, key, visible]);
 
   const attrs = machine.attrs.item(key);

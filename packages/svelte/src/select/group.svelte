@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { nextId } from "@zealakit/omniselect";
   import { setContext, type Snippet } from "svelte";
   import type { HTMLAttributes } from "svelte/elements";
   import { getSelectContext, GROUP_KEY } from "./context.js";
@@ -11,7 +10,8 @@
   };
   let { disabled = false, children, ...rest }: Props = $props();
   const { machine } = getSelectContext("Group");
-  const groupId = nextId("group");
+  const uid = $props.id();
+  const groupId = `group-${uid}`;
   const state = $state({ hasLabel: false });
   setContext(GROUP_KEY, {
     groupId,

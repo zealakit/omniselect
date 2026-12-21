@@ -68,7 +68,7 @@ pnpm monitor      # dependency dashboard at http://127.0.0.1:4177
 ## Hard boundaries
 
 - **Dependency direction:** adapters → `@zealakit/omniselect` and adapters → the engine
-  (peer). Core never imports React, Vue, Svelte, the engine, or any adapter. No adapter imports
+  (peer). Core never imports React, Vue, Svelte, or any adapter (it peer-depends only on `@zealakit/ui-engine`). No adapter imports
   another Omniselect adapter. No circular dependencies.
 - **Core has zero runtime dependencies** and no DOM-framework or styling code.
 - **Floating behavior comes only from `@zealakit/ui-engine`** — `createLayer` for dismissal,
@@ -76,7 +76,7 @@ pnpm monitor      # dependency dashboard at http://127.0.0.1:4177
   component package (X36), never import
   `@floating-ui/*`, never deep-import the engine's `dist`. The listbox keeps its own ARIA and
   owns its portal.
-- **Engine dependency:** `@zealakit/ui-engine` is a **peer** (`^1.0.0-beta.3`); it is never a runtime
+- **Engine dependency:** `@zealakit/ui-engine` is a **peer** (`^1.0.0`); it is never a runtime
   dependency and is never bundled. `DismissReason` is a deprecated alias of omniselect's own
   `SelectDismissReason`.
 - **Tests:** new behavior needs focused tests in the owning package (`packages/*/tests/`);

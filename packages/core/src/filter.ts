@@ -4,11 +4,13 @@ export type FilterItem<T> = { value: T; textValue: string };
 export type FilterFn<T> = (item: FilterItem<T>, query: string) => boolean;
 
 const MAX_NORMALIZE_CACHE = 2048;
+const MAX_CACHED_TEXT_LEN = 256;
 const normalizeCache = new Map<string, string>();
 
 /** NFD, strip combining marks, lowercase, trim (browser-only cache; locale-safe in SSR). */
 export function normalize(text: string, locale?: string): string {
-  const useCache = typeof document !== "undefined" && locale === undefined;
+  const useCache =
+    typeof document !== "undefined" && locale === undefined && text.length <= MAX_CACHED_TEXT_LEN;
   if (useCache) {
     const cached = normalizeCache.get(text);
     if (cached !== undefined) {

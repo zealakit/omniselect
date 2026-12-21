@@ -56,7 +56,8 @@ function restoreFromPortal(element: HTMLElement, state: PortalState | null): voi
   if (state === null || state.parent === element.parentNode) {
     return;
   }
-  state.parent.insertBefore(element, state.next);
+  const before = state.next && state.next.parentNode === state.parent ? state.next : null;
+  state.parent.insertBefore(element, before);
 }
 
 /**
@@ -71,6 +72,7 @@ export function createPopoverController(options: PopoverControllerOptions): Popo
   let stopAutoUpdate: (() => void) | null = null;
   let portalState: PortalState | null = null;
   let open = false;
+  let closeSeq = 0;
   let destroyed = false;
   let placement = options.placement;
 
@@ -112,13 +114,15 @@ export function createPopoverController(options: PopoverControllerOptions): Popo
       return;
     }
     open = false;
+    closeSeq += 1;
+    const seq = closeSeq;
     stopAutoUpdate?.();
     stopAutoUpdate = null;
     layer?.release();
     layer = null;
     const panel = options.popover;
     const finish = (): void => {
-      if (open) {
+      if (open || seq !== closeSeq) {
         return;
       }
       panel.hidden = true;

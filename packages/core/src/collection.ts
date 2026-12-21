@@ -57,8 +57,14 @@ export function createCollection<T>(options: CollectionOptions<T> = {}): Collect
   const labels = new Map<string, string>();
   const listeners = new Set<() => void>();
   let version = 0;
+  let structureVersion = 0;
   let query = "";
   let filter: FilterFn<T> | false = defaultFilter;
+  let structureCache: {
+    sv: number;
+    items: CollectionItem<T>[];
+    byKey: Map<string, CollectionItem<T>>;
+  } | null = null;
   let cache: {
     v: number;
     items: CollectionItem<T>[];
@@ -85,17 +91,21 @@ export function createCollection<T>(options: CollectionOptions<T> = {}): Collect
     return groupDisabled && !item.disabled ? { ...item, disabled: true } : item;
   };
 
-  const bump = (): void => {
+  const bump = (structural = true): void => {
     version += 1;
     cache = null;
+    if (structural) {
+      structureVersion += 1;
+      structureCache = null;
+    }
     for (const listener of [...listeners]) {
       listener();
     }
   };
 
-  const resolve = () => {
-    if (cache && cache.v === version) {
-      return cache;
+  const resolveStructure = () => {
+    if (structureCache && structureCache.sv === structureVersion) {
+      return structureCache;
     }
     const base: CollectionItem<T>[] = [];
     for (const key of order) {
@@ -107,11 +117,22 @@ export function createCollection<T>(options: CollectionOptions<T> = {}): Collect
     const compare = options.compare;
     const items = compare ? [...base].sort(compare) : base;
     const byKey = new Map<string, CollectionItem<T>>();
+    for (const item of items) {
+      byKey.set(item.key, item);
+    }
+    structureCache = { sv: structureVersion, items, byKey };
+    return structureCache;
+  };
+
+  const resolve = () => {
+    if (cache && cache.v === version) {
+      return cache;
+    }
+    const { items, byKey } = resolveStructure();
     const visible: CollectionItem<T>[] = [];
     const visibleKeys = new Set<string>();
     const visibleGroups = new Set<string>();
     for (const item of items) {
-      byKey.set(item.key, item);
       if (filter === false || (filter as FilterFn<T>)(item, query)) {
         visible.push(item);
         visibleKeys.add(item.key);
@@ -156,6 +177,16 @@ export function createCollection<T>(options: CollectionOptions<T> = {}): Collect
     update(key, patch) {
       const current = entries.get(key);
       if (!current) {
+        return;
+      }
+      let changed = false;
+      for (const [k, v] of Object.entries(patch)) {
+        if (!Object.is(current[k as keyof CollectionItem<T>], v)) {
+          changed = true;
+          break;
+        }
+      }
+      if (!changed) {
         return;
       }
       const next = { ...current, ...patch, key } as CollectionItem<T>;
@@ -216,7 +247,7 @@ export function createCollection<T>(options: CollectionOptions<T> = {}): Collect
     setFilter(nextQuery, nextFilter) {
       query = nextQuery;
       filter = nextFilter === undefined ? defaultFilter : nextFilter;
-      bump();
+      bump(false);
     },
     labelOf: (key, fallback) => labels.get(key) ?? fallback?.() ?? key,
     version: () => version,

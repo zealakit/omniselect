@@ -2,7 +2,6 @@
   import {
     createNativeSelect,
     type NativeState,
-    nextId,
     type NativeSelectOptions,
     withoutUndefined,
   } from "@zealakit/omniselect";
@@ -70,9 +69,10 @@
     },
   };
 
+  const uid = $props.id();
   const context = asNativeContext<T>({
     controller,
-    controlId: nextId("omniselect-native"),
+    controlId: `omniselect-native-${uid}`,
     snapshot,
     props: {
       get multiple() {

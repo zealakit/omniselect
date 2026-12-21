@@ -34,6 +34,8 @@ export type Typeahead = {
   reset: () => void;
 };
 
+const MAX_BUFFER = 64;
+
 export function createTypeahead(options: { timeout?: number; now?: () => number } = {}): Typeahead {
   const timeout = options.timeout ?? 500;
   const now = options.now ?? (() => Date.now());
@@ -49,7 +51,9 @@ export function createTypeahead(options: { timeout?: number; now?: () => number 
   return {
     onKey(char, items, currentKey) {
       expire();
-      buffer += normalize(char);
+      if (buffer.length < MAX_BUFFER) {
+        buffer += normalize(char);
+      }
       lastAt = now();
       const candidates = items.filter((item) => !item.disabled);
       if (candidates.length === 0) {

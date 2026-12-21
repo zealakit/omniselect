@@ -24,7 +24,8 @@ export function reactAttrs(attrs: Attrs): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [name, value] of Object.entries(attrs)) {
     if (value !== undefined) {
-      out[renamed[name] ?? name] = value;
+      const target = Object.hasOwn(renamed, name) ? (renamed[name] as string) : name;
+      out[target] = value;
     }
   }
   return out;

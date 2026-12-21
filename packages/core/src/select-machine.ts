@@ -329,8 +329,19 @@ export function createSelectMachine<T>(options: SelectMachineOptions<T>): Select
   let filterQuery = "";
   /** Highlight to apply once items register (the popover mounts after opening). */
   let pending: "selected" | "first" | "last" | "first-visible" | null = null;
-  const sameKeys = (a: SelectValue<T>, b: SelectValue<T>) =>
-    selection.keys(a).join("\u0000") === selection.keys(b).join("\u0000");
+  const sameKeys = (a: SelectValue<T>, b: SelectValue<T>): boolean => {
+    const ka = selection.keys(a);
+    const kb = selection.keys(b);
+    if (ka.length !== kb.length) {
+      return false;
+    }
+    for (let i = 0; i < ka.length; i += 1) {
+      if (ka[i] !== kb[i]) {
+        return false;
+      }
+    }
+    return true;
+  };
 
   const valueCtl: Controllable<SelectValue<T>> = createControllable<SelectValue<T>>({
     value: options.value,
@@ -794,7 +805,11 @@ export function createSelectMachine<T>(options: SelectMachineOptions<T>): Select
     onTriggerKeyDown(event) {
       const none: KeyResult = { preventDefault: false };
       const handled: KeyResult = { preventDefault: true };
-      if (props.disabled || event.isComposing || store.get().mode === "combobox") {
+      if (
+        props.disabled ||
+        event.isComposing ||
+        (store.get().mode === "combobox" && !store.get().inputInPopover)
+      ) {
         return none;
       }
       const state = store.get();

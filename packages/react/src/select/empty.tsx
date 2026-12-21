@@ -7,12 +7,12 @@ export type SelectEmptyProps = HTMLAttributes<HTMLDivElement>;
 /** Rendered while the visible collection is empty. */
 export const Empty = forwardRef<HTMLDivElement, SelectEmptyProps>(function SelectEmpty(props, ref) {
   const { machine } = useSelectContext("Empty");
-  const count = useSnapshot(
+  const state = useSnapshot(
     machine,
-    (m) => `${m.collection.visible().length}|${m.store.get().hasLoading}`,
+    (m) => `${m.collection.hasVisible()}|${m.store.get().hasLoading}`,
   );
   // While a page is loading the list is not empty yet.
-  if (count !== "0|false") {
+  if (state !== "false|false") {
     return null;
   }
   return (

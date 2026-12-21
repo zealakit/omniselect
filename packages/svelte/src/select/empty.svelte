@@ -9,7 +9,7 @@
   const isEmpty = $derived.by(() => {
     void $snapshot;
     // While a page is loading the list is not empty yet.
-    return machine.collection.visible().length === 0 && !machine.store.get().hasLoading;
+    return !machine.collection.hasVisible() && !machine.store.get().hasLoading;
   });
 </script>
 

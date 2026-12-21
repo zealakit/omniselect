@@ -2,7 +2,17 @@ import { availableHeight } from "@zealakit/omniselect/attach";
 import { waitForExit } from "@zealakit/ui-engine/presence";
 import { createLayer, type LayerHandle } from "@zealakit/ui-engine";
 import { autoUpdate, computePosition, type PositionResult } from "@zealakit/ui-engine/position";
-import { computed, defineComponent, h, nextTick, ref, shallowRef, Teleport, watch } from "vue";
+import {
+  computed,
+  defineComponent,
+  h,
+  nextTick,
+  onBeforeUnmount,
+  ref,
+  shallowRef,
+  Teleport,
+  watch,
+} from "vue";
 import { useSelectContext } from "./context.js";
 
 /**
@@ -35,6 +45,7 @@ export const Popover = defineComponent({
       stopAutoUpdate?.();
       stopAutoUpdate = null;
     };
+    onBeforeUnmount(teardown);
 
     watch(
       open,
@@ -124,8 +135,14 @@ export const Popover = defineComponent({
         {
           "data-part": "popover",
           ref: element,
-          // Keep focus on the trigger/input (also when grabbing the scrollbar).
-          onMousedown: (event: Event) => event.preventDefault(),
+          // Keep focus on the trigger/input (also when grabbing the scrollbar),
+          // but allow interactive inputs/textareas inside the popover to focus.
+          onMousedown: (event: Event) => {
+            const target = event.target as Element | null;
+            if (!target?.closest?.('input, textarea, [contenteditable="true"]')) {
+              event.preventDefault();
+            }
+          },
           hidden: !mounted.value && !open.value,
           "data-state": open.value ? "open" : "closed",
           "data-side": side,
@@ -135,7 +152,7 @@ export const Popover = defineComponent({
         slots.default?.(),
       );
       const portal = context.props.portal;
-      if (portal === false) {
+      if (portal === false || portal === null) {
         return content;
       }
       return h(Teleport, { to: portal === true ? "body" : (portal as string | Element) }, [

@@ -88,8 +88,12 @@
     bind:this={element}
     onmousedown={(event) => {
       (onmousedown as ((e: MouseEvent) => void) | undefined)?.(event as MouseEvent);
-      // Keep focus on the trigger/input (also when grabbing the scrollbar).
-      event.preventDefault();
+      // Keep focus on the trigger/input (also when grabbing the scrollbar),
+      // but allow interactive inputs/textareas inside the popover to focus.
+      const target = event.target as Element | null;
+      if (!target?.closest?.('input, textarea, [contenteditable="true"]')) {
+        event.preventDefault();
+      }
     }}
     hidden={!mounted && !open}
     data-state={open ? "open" : "closed"}
@@ -103,9 +107,11 @@
       : undefined}
     style:--omniselect-available-height={vars ? `${vars.availableHeight}px` : undefined}
     use:portalAction={{
-      disabled: context.props.portal === false,
+      disabled: context.props.portal === false || context.props.portal === null,
       target:
-        context.props.portal === true || context.props.portal === false
+        context.props.portal === true ||
+        context.props.portal === false ||
+        context.props.portal === null
           ? null
           : (context.props.portal ?? null),
     }}
